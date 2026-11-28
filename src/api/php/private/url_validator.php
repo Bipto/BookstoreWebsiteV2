@@ -2,7 +2,10 @@
 
 class UrlValidator
 {
-    public static function validate(array $allowedOrigins)
+    /**
+     * @param string[] $allowedOrigins
+     */
+    public static function validate(array $allowedOrigins): bool
     {
         $handle = false;
         $origin = $_SERVER['HTTP_ORIGIN'] ?? '';

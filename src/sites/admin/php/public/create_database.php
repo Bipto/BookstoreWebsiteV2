@@ -4,7 +4,7 @@ require_once '/var/www/shared/data/book.php';
 require_once '/var/www/shared/data/author.php';
 require_once '/var/www/shared/data/genre.php';
 
-function insertGenre(Genre $genre, PDO $conn)
+function insertGenre(Genre $genre, PDO $conn): void
 {
     try {
         $stmt = $conn->prepare(
@@ -31,7 +31,7 @@ function insertGenre(Genre $genre, PDO $conn)
     }
 }
 
-function insertAuthor(Author $author, PDO $conn)
+function insertAuthor(Author $author, PDO $conn): void
 {
     try {
         $stmt = $conn->prepare(
@@ -61,7 +61,7 @@ function insertAuthor(Author $author, PDO $conn)
     }
 }
 
-function insertBook(Book $book, PDO $conn)
+function insertBook(Book $book, PDO $conn): void
 {
     try {
         $stmt = $conn->prepare(
@@ -125,7 +125,7 @@ function insertBook(Book $book, PDO $conn)
     }
 }
 
-function createGenres(PDO $conn)
+function createGenres(PDO $conn): void
 {
     $genre1 = new Genre(
         "Fantasy",

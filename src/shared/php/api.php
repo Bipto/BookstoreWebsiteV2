@@ -4,6 +4,9 @@ require_once '/var/www/shared/utils/text_utils.php';
 
 class API_Response
 {
+    /**
+     * @param string[] $data
+     */
     private function __construct(private bool $success, private ?string $errorMessage, private ?array $data, private int $responseCode) {}
 
     public static function error(string $errorMessage, int $responseCode): API_Response

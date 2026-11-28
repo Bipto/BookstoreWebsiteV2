@@ -52,7 +52,7 @@ try {
     );
     $router->get(
         '/books/{id}',
-        fn($id) => $bookController->getBookById($id),
+        fn($id) => $bookController->getBookById((int)$id),
         false
     );
     $router->get(
@@ -62,7 +62,7 @@ try {
     );
     $router->get(
         '/authors/{id}',
-        fn($id) => $authorController->getAuthorById($id),
+        fn($id) => $authorController->getAuthorById((int)$id),
         false
     );
     $router->put(
@@ -77,7 +77,7 @@ try {
     );
     $router->get(
         '/genres/{id}',
-        fn($id) => $genreController->getGenreById($id),
+        fn($id) => $genreController->getGenreById((int)$id),
         false
     );
     $router->get(
