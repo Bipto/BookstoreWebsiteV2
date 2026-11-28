@@ -20,9 +20,12 @@ class Router
      * @param string|callable $action The action that should be performed when matched with
      * @return void
      */
-    public function get(string $url, string|callable $action): void
+    public function get(string $url, string|callable $action, bool $ui): void
     {
-        $this->urls['GET'][$url] = $action;
+        $this->urls['GET'][$url] = [
+            'action' => $action,
+            'ui' => $ui
+        ];
     }
 
     /**
@@ -34,9 +37,12 @@ class Router
      * @param string|callable $action The action that should be performed when matched with
      * @return void
      */
-    public function post(string $url, string|callable $action): void
+    public function post(string $url, string|callable $action, bool $ui): void
     {
-        $this->urls['POST'][$url] = $action;
+        $this->urls['POST'][$url] = [
+            'action' => $action,
+            'ui' => $ui
+        ];
     }
 
     /**
@@ -48,9 +54,12 @@ class Router
      * @param string|callable $action The action that should be performed when matched with
      * @return void
      */
-    public function put(string $url, string|callable $action): void
+    public function put(string $url, string|callable $action, bool $ui): void
     {
-        $this->urls['PUT'][$url] = $action;
+        $this->urls['PUT'][$url] = [
+            'action' => $action,
+            'ui' => $ui
+        ];
     }
 
     /**
@@ -62,9 +71,12 @@ class Router
      * @param string|callable $action The action that should be performed when matched with
      * @return void
      */
-    public function delete(string $url, string|callable $action): void
+    public function delete(string $url, string|callable $action, bool $ui): void
     {
-        $this->urls['DELETE'][$url] = $action;
+        $this->urls['DELETE'][$url] = [
+            'action' => $action,
+            'ui' => $ui
+        ];
     }
 
     /**
@@ -74,14 +86,43 @@ class Router
      *
      * @return void
      */
-    public function dispatch()
+    public function dispatch(): void
+    {
+        [$action, $params, $ui] = $this->getAction();
+
+        if (is_string($action)) {
+            require $action;
+        }
+        //action is a callable (i.e. a function to call)
+        elseif (is_callable($action)) {
+            $action(...$params);
+        }
+        //we could not find a valid route to use
+        //in the future, this should be a 404 page
+        else {
+            throw new Exception(
+                'Failed to find a valid type for action'
+            );
+        }
+    }
+
+    public function isUI(): bool
+    {
+        [$action, $params, $ui] = $this->getAction();
+        return $ui;
+    }
+
+    private function getAction(): array
     {
         $request = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
         $method = $_SERVER['REQUEST_METHOD'];
         $request = rtrim($request, '/') ?: '/';
 
         //iterate through each URL
-        foreach ($this->urls[$method] as $url => $action) {
+        foreach ($this->urls[$method] as $url => $routeData) {
+
+            $action = $routeData['action'];
+            $ui = $routeData['ui'];
 
             $pattern = preg_quote($url, '#');
 
@@ -102,12 +143,11 @@ class Router
 
                 //action is a string (i.e. another file to load)
                 if (is_string($action)) {
-                    $params = $matches;
-                    require $action;
+                    return [$action, $matches, $ui];
                 }
                 //action is a callable (i.e. a function to call)
                 elseif (is_callable($action)) {
-                    $action(...$matches);
+                    return [$action, $matches, $ui];
                 }
                 //we could not find a valid route to use
                 //in the future, this should be a 404 page
@@ -116,11 +156,15 @@ class Router
                         'Failed to find a valid type for action'
                     );
                 }
-
-                return;
             }
         }
 
-        echo 'Error: 404 Not Found';
+        return [
+            function () {
+                echo 'Error: 404 Not Found';
+            },
+            [],
+            false
+        ];
     }
 }

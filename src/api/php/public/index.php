@@ -47,55 +47,68 @@ try {
 
     $router->get(
         '/books',
-        [$bookController, 'getBooks']
+        [$bookController, 'getBooks'],
+        false
     );
     $router->get(
         '/books/{id}',
-        fn($id) => $bookController->getBookById($id)
+        fn($id) => $bookController->getBookById($id),
+        false
     );
     $router->get(
         '/authors',
-        [$authorController, 'getAuthors']
+        [$authorController, 'getAuthors'],
+        false
     );
     $router->get(
         '/authors/{id}',
-        fn($id) => $authorController->getAuthorById($id)
+        fn($id) => $authorController->getAuthorById($id),
+        false
     );
     $router->put(
         '/authors',
-        [$authorController, 'updateAuthor']
+        [$authorController, 'updateAuthor'],
+        false
     );
     $router->get(
         '/genres',
-        [$genreController, 'getGenres']
+        [$genreController, 'getGenres'],
+        false
     );
     $router->get(
         '/genres/{id}',
-        fn($id) => $genreController->getGenreById($id)
+        fn($id) => $genreController->getGenreById($id),
+        false
     );
     $router->get(
         '/users',
-        [$userController, 'getUsers']
+        [$userController, 'getUsers'],
+        false
     );
     $router->post(
         '/users',
-        [$userController, 'addUser']
+        [$userController, 'addUser'],
+        false
     );
     $router->post(
         '/cart',
-        [$cartController, 'addBook']
+        [$cartController, 'addBook'],
+        false
     );
     $router->get(
         '/cart',
-        [$cartController, 'getCart']
+        [$cartController, 'getCart'],
+        false
     );
     $router->delete(
         '/cart',
-        [$cartController, 'removeItem']
+        [$cartController, 'removeItem'],
+        false
     );
     $router->post(
         '/auth/login',
-        [$authController, 'handleLogin']
+        [$authController, 'handleLogin'],
+        false
     );
     $router->dispatch();
 } catch (Exception $e) {

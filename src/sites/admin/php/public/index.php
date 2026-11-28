@@ -40,19 +40,19 @@ session_start();
     $router = new Router();
     $router->get('/', function () {
         echo '<h2>Dashboard</h2>';
-    });
+    }, true);
     $router->get('/users', function () {
         echo AJAX::call('/ajax/user_table.php', 'page-content');
-    });
+    }, true);
     $router->get('/authors', function () {
         echo AJAX::call('/ajax/author_table.php', 'page-content');
-    });
+    }, true);
     $router->get('/books', function () {
         echo AJAX::call('/ajax/book_table.php', 'page-content');
-    });
+    }, true);
     $router->get('/genres', function () {
         echo AJAX::call('/ajax/genre_table.php', 'page-content');
-    });
+    }, true);
 
     $sidebar = new BookstoreSidebar();
     $sidebar->render();
