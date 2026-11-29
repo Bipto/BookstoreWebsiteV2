@@ -296,7 +296,7 @@ The expression fantastic literature is often used for this genre by Anglophone l
     insertGenre($genre19, $conn);
 }
 
-function createAuthors(PDO $conn)
+function createAuthors(PDO $conn): void
 {
     $author1 = new Author();
     $author1->Name = "J.R.R. Tolkien";
@@ -508,7 +508,7 @@ function createAuthors(PDO $conn)
     insertAuthor($author19, $conn);
 }
 
-function createBooks(PDO $conn)
+function createBooks(PDO $conn): void
 {
     $book1 = new Book();
     $book1->Title = "The Hobbit";

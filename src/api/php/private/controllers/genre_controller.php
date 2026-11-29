@@ -15,8 +15,8 @@ class GenreController
         parse_str($queryString, $parameters);
 
         $active = $parameters['active'] ?? false;
-        $limit = $parameters['limit'] ?? null;
-        $offset = $parameters['offset'] ?? null;
+        $limit = isset($parameters['limit']) ? $parameters['limit'] : null;
+        $offset = isset($parameters['offset']) ? $parameters['offset'] : null;
 
         $query = QueryBuilder::table('bookstore.genres', 'g')
             ->select(

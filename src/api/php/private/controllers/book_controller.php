@@ -17,8 +17,8 @@ class BookController
         $title = $parameters['title'] ?? '';
         $author = $parameters['author'] ?? '';
         $genres = $parameters['genre'] ?? [];
-        $limit = $parameters['limit'] ?? null;
-        $offset = $parameters['offset'] ?? null;
+        $limit = isset($parameters['limit']) ? (int)$parameters['limit'] : null;
+        $offset = isset($parameters['offset']) ? (int)$parameters['offset'] : null;
 
         if (!is_array($genres)) {
             $genres = [$genres];

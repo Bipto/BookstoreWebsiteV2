@@ -44,7 +44,7 @@ function decodeJsonObject(mixed $data, ?bool $associative = null): mixed
     return $data;
 }
 
-function generateRandomString($length = 16)
+function generateRandomString($length = 16): string
 {
     return substr(bin2hex(random_bytes($length)), 0, $length);
 }
