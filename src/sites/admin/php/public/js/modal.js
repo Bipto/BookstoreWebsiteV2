@@ -46,7 +46,7 @@ class Modal {
     }
   }
 
-  async openModalWithFetch(header, url, footer = '', callback = null) {
+  async openModalWithFetch(header, url, footer = '') {
     this.modal.hidden = false;
     document.body.style.overflow = 'hidden';
 
@@ -54,10 +54,6 @@ class Modal {
     this.modalFooter.innerHTML = footer;
 
     await this.loadContent(url);
-
-    if (callback) {
-      callback();
-    }
   }
 
   openModal(header, content, footer) {
