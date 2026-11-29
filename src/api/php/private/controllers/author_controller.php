@@ -39,8 +39,8 @@ class AuthorController
         $parameters = [];
         parse_str($queryString, $parameters);
 
-        $limit = $parameters['limit'] ?? null;
-        $offset = $parameters['offset'] ?? null;
+        $limit = isset($parameters['limit']) ? (int)$parameters['limit'] : null;
+        $offset = isset($parameters['offset']) ? (int)$parameters['offset'] : null;
 
         $query = $this->queryAuthors($limit, $offset, null);
 
