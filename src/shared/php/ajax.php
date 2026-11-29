@@ -4,7 +4,6 @@ class AJAX
 {
     public static function call(string $url, string $elementId): string
     {
-        $generatedId = uniqid();
         $id = $elementId;
 
         return <<<HTML
