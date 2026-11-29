@@ -135,4 +135,34 @@ class BookController
             REST::response(500, ['error' => $e->getMessage()]);
         }
     }
+
+    public function updateBook(): void
+    {
+        $data = json_decode(file_get_contents('php://input'), true);
+
+        $updates = [
+            'title' => $data['title'],
+            'book_description' => $data['description'],
+            'price' => $data['price']
+        ];
+
+        if (isset($data['image_path'])) {
+            $updates['image_path'] = $data['image_path'];
+        }
+
+        $query = QueryBuilder::table('bookstore.books')
+            ->update($updates)
+            ->whereEqual('book_id', new Constant($data['book_id']));
+
+        try {
+            $this->db->execute(
+                new PostgresCompiler(),
+                $query
+            );
+
+            REST::response(200, []);
+        } catch (Exception $e) {
+            REST::response(500, ['error' => $e->getMessage()]);
+        }
+    }
 }

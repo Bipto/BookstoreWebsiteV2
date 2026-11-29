@@ -19,7 +19,7 @@ try {
         }
     }
 
-    //API::put("/authors", $data);
+    API::put("/books", $data);
     REST::response(200, []);
 } catch (RuntimeException $e) {
     REST::response(401, ['error' => $e->getMessage()]);

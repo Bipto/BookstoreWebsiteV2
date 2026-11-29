@@ -50,6 +50,11 @@ try {
         [$bookController, 'getBooks'],
         false
     );
+    $router->put(
+        '/books',
+        [$bookController, 'updateBook'],
+        false
+    );
     $router->get(
         '/books/{id}',
         fn($id) => $bookController->getBookById((int)$id),

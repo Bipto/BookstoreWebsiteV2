@@ -2,25 +2,7 @@ function openBookModal(id) {
   const modal = new Modal('modal');
   modal.openModalWithFetch(
       '<h2>Edit Book</h2>', '/ajax/edit_book.php?id=' + id,
-      '<button class="btn btn-primary" type="submit" id="update-book-button" form="edit-book-form">Save</button>',
-      initialiseImagePreview);
-}
-
-function initialiseImagePreview() {
-  const imageInput = document.getElementById('image');
-  const imagePreview = document.getElementById('book-image-preview');
-
-  if (!imageInput || !imagePreview) return;
-
-  imageInput.addEventListener('change', function() {
-    const file = this.files[0];
-
-    if (file) {
-      const imageUrl = URL.createObjectURL(file);
-
-      imagePreview.src = imageUrl;
-    }
-  });
+      '<button class="btn btn-primary" type="submit" id="update-book-button" form="edit-book-form">Save</button>');
 }
 
 document.addEventListener('submit', async function(e) {
@@ -48,4 +30,15 @@ document.addEventListener('submit', async function(e) {
   } catch (error) {
     console.error(error);
   }
+});
+
+document.addEventListener('change', function(e) {
+  if (e.target.id !== 'image') return;
+
+  const imagePreview = document.getElementById('book-image-preview');
+  const file = e.target.files[0];
+
+  if (!file || !imagePreview) return;
+
+  imagePreview.src = URL.createObjectURL(file);
 });

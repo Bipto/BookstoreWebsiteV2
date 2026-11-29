@@ -41,7 +41,7 @@ $response = API::get("/books/{$id}");
                 name="image"
                 accept="image/jpeg,image/png,image/webp">
 
-            <input type="hidden" name="author_id" value="<?= $id ?>">
+            <input type="hidden" name="book_id" value="<?= $id ?>">
 
             <label for="title">Title:</label>
             <input
@@ -49,6 +49,15 @@ $response = API::get("/books/{$id}");
                 id="title"
                 name="title"
                 value="<?= htmlspecialchars($data['title']) ?>">
+
+            <label for="price">Price(£):</label>
+            <input
+                type="number"
+                id="price"
+                name="price"
+                min="0"
+                step="any"
+                value="<?= htmlspecialchars($data['price']) ?>">
 
             <label for="description">Description:</label>
             <textarea
