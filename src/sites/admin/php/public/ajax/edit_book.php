@@ -10,15 +10,19 @@ parse_str($queryString, $parameters);
 $id = $parameters['id'] ?? 0;
 
 $response = API::get("/books/{$id}");
+$genres = API::get("/genres");
 
 ?>
 
 <?php if ($response->hasError()): ?>
     <p><?= $response->getErrorMessage(); ?></p>
+<?php elseif ($genres->hasError()): ?>
+    <p><?= $genres->getErrorMessage(); ?></p>
 <?php else: ?>
     <?php
     $data = $response->getData();
     $imagePath = getAssetUrl($data['image_path']);
+    $currentGenres = json_decode($data['genres'], true);
     ?>
 
     <form
@@ -58,6 +62,40 @@ $response = API::get("/books/{$id}");
                 min="0"
                 step="any"
                 value="<?= htmlspecialchars($data['price']) ?>">
+
+            <div class="genre-section">
+                <label class="genre-label">Selected genres</label>
+
+                <div class="selected-genres">
+                    <?php if (!empty($currentGenres)): ?>
+                        <?php foreach ($currentGenres as $genre): ?>
+                            <span class="genre-tag">
+                                <?= htmlspecialchars($genre['name']) ?>
+                                <button type="button" aria-label="Remove <?= htmlspecialchars($genre['name']) ?>">
+                                    &times;
+                                </button>
+                            </span>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <p class="empty-genres">No genres selected yet.</p>
+                    <?php endif; ?>
+                </div>
+
+                <div class="genre-selector">
+                    <label for="genres">Add a genre</label>
+
+                    <select id="genres" name="genres">
+                        <option value="">Choose a genre...</option>
+
+                        <?php foreach ($genres->getData() as $genre): ?>
+                            <option value="<?= htmlspecialchars($genre['genre_id'] ?? '') ?>">
+                                <?= htmlspecialchars($genre['name'] ?? 'Unknown') ?>
+                            </option>
+                        <?php endforeach ?>
+                    </select>
+                </div>
+            </div>
+
 
             <label for="description">Description:</label>
             <textarea
