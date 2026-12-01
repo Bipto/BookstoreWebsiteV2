@@ -160,6 +160,28 @@ class BookController
                 $query
             );
 
+            $deleteQuery = QueryBuilder::table("bookstore.book_genres")
+                ->delete()
+                ->whereEqual('book_id', new Constant($data['book_id']));
+
+            $this->db->execute(
+                new PostgresCompiler(),
+                $deleteQuery
+            );
+
+            foreach ($data['genres'] ?? [] as $genre) {
+                $insertGenreQuery = QueryBuilder::table("bookstore.book_genres")
+                    ->insert([
+                        'book_id' => $data['book_id'],
+                        'genre_id' => $genre
+                    ]);
+
+                $this->db->execute(
+                    new PostgresCompiler(),
+                    $insertGenreQuery
+                );
+            }
+
             REST::response(200, []);
         } catch (Exception $e) {
             REST::response(500, ['error' => $e->getMessage()]);

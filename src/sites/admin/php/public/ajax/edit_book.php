@@ -69,11 +69,23 @@ $genres = API::get("/genres");
                 <div class="selected-genres">
                     <?php if (!empty($currentGenres)): ?>
                         <?php foreach ($currentGenres as $genre): ?>
-                            <span class="genre-tag">
+                            <span class="genre-tag"
+                                data-genre-id="<?= htmlspecialchars($genre['genre_id']) ?>">
+
                                 <?= htmlspecialchars($genre['name']) ?>
-                                <button type="button" aria-label="Remove <?= htmlspecialchars($genre['name']) ?>">
+
+                                <button
+                                    type="button"
+                                    class="remove-genre"
+                                    onclick="removeGenre(this)"
+                                    aria-label="Remove <?= htmlspecialchars($genre['name']) ?>">
                                     &times;
                                 </button>
+
+                                <input
+                                    type="hidden"
+                                    name="genres[]"
+                                    value="<?= htmlspecialchars($genre['genre_id']) ?>">
                             </span>
                         <?php endforeach; ?>
                     <?php else: ?>
@@ -84,11 +96,13 @@ $genres = API::get("/genres");
                 <div class="genre-selector">
                     <label for="genres">Add a genre</label>
 
-                    <select id="genres" name="genres">
+                    <select id="genres" onchange="addGenre(this)">
                         <option value="">Choose a genre...</option>
 
                         <?php foreach ($genres->getData() as $genre): ?>
-                            <option value="<?= htmlspecialchars($genre['genre_id'] ?? '') ?>">
+                            <option
+                                value="<?= htmlspecialchars($genre['genre_id'] ?? '') ?>"
+                                data-name="<?= htmlspecialchars($genre['name'] ?? 'Unknown') ?>">
                                 <?= htmlspecialchars($genre['name'] ?? 'Unknown') ?>
                             </option>
                         <?php endforeach ?>
