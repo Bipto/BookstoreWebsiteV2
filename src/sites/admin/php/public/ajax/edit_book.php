@@ -2,6 +2,7 @@
 
 require_once '/var/www/shared/api.php';
 require_once '/var/www/shared/utils/file_utils.php';
+require_once '/var/www/shared/ui/pill.php';
 
 $queryString = $_SERVER['QUERY_STRING'];
 $parameters = [];
@@ -69,24 +70,7 @@ $genres = API::get("/genres");
                 <div class="selected-genres">
                     <?php if (!empty($currentGenres)): ?>
                         <?php foreach ($currentGenres as $genre): ?>
-                            <span class="genre-tag"
-                                data-genre-id="<?= htmlspecialchars($genre['genre_id']) ?>">
-
-                                <?= htmlspecialchars($genre['name']) ?>
-
-                                <button
-                                    type="button"
-                                    class="remove-genre"
-                                    onclick="removeGenre(this)"
-                                    aria-label="Remove <?= htmlspecialchars($genre['name']) ?>">
-                                    &times;
-                                </button>
-
-                                <input
-                                    type="hidden"
-                                    name="genres[]"
-                                    value="<?= htmlspecialchars($genre['genre_id']) ?>">
-                            </span>
+                            <?= pill($genre['name'], $genre['genre_id'], 'genres[]', true); ?>
                         <?php endforeach; ?>
                     <?php else: ?>
                         <p class="empty-genres">No genres selected yet.</p>

@@ -82,7 +82,7 @@ echo $table->render();
     }
 
     function removeGenre(button) {
-        const container = document.querySelector('.genres');
+        const container = document.querySelector('.selected-genres');
 
         // Remove the genre tag
         button.closest('.genre-tag').remove();
