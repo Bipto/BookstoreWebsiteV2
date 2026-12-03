@@ -2,7 +2,7 @@
 
 require_once '/var/www/shared/api.php';
 require_once '/var/www/shared/utils/file_utils.php';
-require_once '/var/www/shared/ui/pill.php';
+require_once '/var/www/shared/ui/ui.php';
 
 $queryString = $_SERVER['QUERY_STRING'];
 $parameters = [];

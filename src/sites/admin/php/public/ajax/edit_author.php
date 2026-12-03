@@ -2,6 +2,7 @@
 
 require_once '/var/www/shared/api.php';
 require_once '/var/www/shared/utils/file_utils.php';
+require_once '/var/www/shared/ui/ui.php';
 
 $queryString = $_SERVER['QUERY_STRING'];
 $parameters = [];
@@ -28,20 +29,8 @@ $response = API::get("/authors/{$id}");
 
         <div class="edit-modal-form">
 
-            <img
-                id="author-image-preview"
-                src="<?= htmlspecialchars($imagePath) ?>"
-                class="view-book-image"
-                loading="lazy">
-
-            <label for="image">Change image:</label>
-            <input
-                type="file"
-                id="image"
-                name="image"
-                accept="image/jpeg,image/png,image/webp">
-
             <input type="hidden" name="author_id" value="<?= $id ?>">
+            <?= ui::imagePicker($imagePath, 'author-image-preview', 'image') ?>
 
             <label for="name">Name:</label>
             <input
