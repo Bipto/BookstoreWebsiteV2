@@ -1,15 +1,42 @@
 <?php
 
-function pill(string $text, string $id, string $inputName, bool $closeButton): string
+class ui
 {
-    ob_start();
+    public static function imagePicker(string $imagePath, string $id, string $name): string
+    {
+        ob_start();
 ?>
 
-    <span class="genre-tag" data-genre-id="<?= $id ?>">
+        <div x-data="{ imagePreview: '<?= htmlspecialchars($imagePath, ENT_QUOTES) ?>' }">
 
-        <?= htmlspecialchars($text) ?>
+            <img
+                id="<?= htmlspecialchars($id, ENT_QUOTES) ?>_preview"
+                :src="imagePreview"
+                class="view-book-image"
+                loading="lazy">
 
-        <?php if ($closeButton): ?>
+            <label for="image">Change image:</label>
+            <input
+                type="file"
+                id="<?= htmlspecialchars($id, ENT_QUOTES) ?>"
+                name="image"
+                accept="image/jpeg,image/png,image/webp"
+                @change="imagePreview = URL.createObjectURL($event.target.files[0])">
+
+        </div>
+
+    <?php
+        return ob_get_clean();
+    }
+
+    public static function removablePill(string $text, string $id, string $inputName): string
+    {
+        ob_start();
+    ?>
+
+        <span class="genre-tag" data-genre-id="<?= $id ?>">
+
+            <?= htmlspecialchars($text) ?>
             <button
                 type="button"
                 class="remove-genre"
@@ -17,14 +44,14 @@ function pill(string $text, string $id, string $inputName, bool $closeButton): s
                 aria-label="Remove <?= htmlspecialchars($text) ?>">
                 &times;
             </button>
-        <?php endif ?>
 
-        <input
-            type="hidden"
-            name="$<?= $inputName ?>"
-            value="<?= htmlspecialchars($id) ?>">
-    </span>
+            <input
+                type="hidden"
+                name="<?= $inputName ?>"
+                value="<?= htmlspecialchars($id) ?>">
+        </span>
 
 <?php
-    return ob_get_clean();
+        return ob_get_clean();
+    }
 }

@@ -1,6 +1,6 @@
-function openBookModal(id) {
+async function openBookModal(id) {
   const modal = new Modal('modal');
-  modal.openModalWithFetch(
+  await modal.openModalWithFetch(
       '<h2>Edit Book</h2>', '/ajax/edit_book.php?id=' + id,
       '<button class="btn btn-primary" type="submit" id="update-book-button" form="edit-book-form">Save</button>');
 }
@@ -32,13 +32,28 @@ document.addEventListener('submit', async function(e) {
   }
 });
 
-document.addEventListener('change', function(e) {
-  if (e.target.id !== 'image') return;
+document.addEventListener('alpine:init', () => {
+  Alpine.data(
+      'genreSelector',
+      (initialGenres) => ({
+        selectedGenres: initialGenres,
 
-  const imagePreview = document.getElementById('book-image-preview');
-  const file = e.target.files[0];
+        addGenre(select) {
+          const option = select.options[select.selectedIndex];
+          const id = select.value;
 
-  if (!file || !imagePreview) return;
+          if (!id) return;
 
-  imagePreview.src = URL.createObjectURL(file);
+          if (!this.selectedGenres.some(g => g.id === id)) {
+            this.selectedGenres.push({id: id, name: option.dataset.name});
+          }
+
+          select.value = '';
+        },
+
+        removeGenre(id) {
+          this.selectedGenres =
+              this.selectedGenres.filter(genre => genre.id !== id);
+        }
+      }));
 });
