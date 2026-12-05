@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toast Notification System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+            background: #f4f5f7;
+        }
+
+        button {
+            padding: 12px 18px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            background: #333;
+        }
+
+        /* Toast container */
+        #toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: min(360px, calc(100vw - 40px));
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 99999;
+            pointer-events: none;
+        }
+
+        /* Toast */
+        .toast {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: white;
+            color: #333;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .15);
+            overflow: hidden;
+            pointer-events: auto;
+
+            animation: slideIn .3s ease forwards;
+        }
+
+        .toast.removing {
+            animation: slideOut .3s ease forwards;
+        }
+
+        .toast-icon {
+            font-size: 22px;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .toast-close {
+            background: none;
+            color: #777;
+            padding: 0;
+            margin: 0;
+            font-size: 20px;
+        }
+
+        /* Types */
+        .toast.success {
+            border-left: 5px solid #198754;
+        }
+
+        .toast.error {
+            border-left: 5px solid #dc3545;
+        }
+
+        .toast.warning {
+            border-left: 5px solid #ffc107;
+        }
+
+        .toast.info {
+            border-left: 5px solid #0d6efd;
+        }
+
+        /* Progress bar */
+        .toast-progress {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            width: 100%;
+            background: #ddd;
+            transform-origin: left;
+            animation: progress linear forwards;
+        }
+
+        .success .toast-progress {
+            background: #198754;
+        }
+
+        .error .toast-progress {
+            background: #dc3545;
+        }
+
+        .warning .toast-progress {
+            background: #ffc107;
+        }
+
+        .info .toast-progress {
+            background: #0d6efd;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideOut {
+            to {
+                opacity: 0;
+                transform: translateX(100%);
+            }
+        }
+
+        @keyframes progress {
+            from {
+                transform: scaleX(1);
+            }
+
+            to {
+                transform: scaleX(0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .toast,
+            .toast.removing {
+                animation: none;
+            }
+
+            .toast-progress {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Toast Demo</h2>
+
+    <button onclick="Toast.success('Saved successfully!')">
+        Success
+    </button>
+
+    <button onclick="Toast.error('Something went wrong!')">
+        Error
+    </button>
+
+    <button onclick="Toast.warning('Please check your input!')">
+        Warning
+    </button>
+
+    <button onclick="Toast.info('You have a new message!')">
+        Info
+    </button>
+
+    <button onclick="Toast.show('Custom notification', {
+  title: 'Hello',
+  type: 'success',
+  duration: 6000
+})">
+        Custom Toast
+    </button>
+
+    <div id="toast-container" aria-live="polite" aria-atomic="false">
+    </div>
+
+    <script>
+        const Toast = (() => {
+
+            const container = document.getElementById(
+                'toast-container'
+            );
+
+            const icons = {
+                success: '✓',
+                error: '✕',
+                warning: '⚠',
+                info: 'ⓘ'
+            };
+
+            function show(message, options = {}) {
+
+                const {
+                    title = 'Notification',
+                    type = 'info',
+                    duration = 4000
+                } = options;
+
+                const toast = document.createElement('div');
+
+                toast.className = `toast ${type}`;
+
+                // Icon
+                const icon = document.createElement('div');
+                icon.className = 'toast-icon';
+                icon.textContent = icons[type] || icons.info;
+
+                // Content
+                const content = document.createElement('div');
+                content.className = 'toast-content';
+
+                const heading = document.createElement('div');
+                heading.className = 'toast-title';
+                heading.textContent = title;
+
+                const text = document.createElement('div');
+                text.className = 'toast-message';
+                text.textContent = message;
+
+                content.append(heading, text);
+
+                // Close button
+                const close = document.createElement('button');
+                close.className = 'toast-close';
+                close.textContent = '×';
+                close.setAttribute('aria-label', 'Close notification');
+
+                // Progress bar
+                const progress = document.createElement('div');
+                progress.className = 'toast-progress';
+
+                if (duration > 0) {
+                    progress.style.animationDuration = duration + 'ms';
+                } else {
+                    progress.style.display = 'none';
+                }
+
+                toast.append(icon, content, close, progress);
+                container.appendChild(toast);
+
+                let timer;
+
+                function remove() {
+                    if (!toast.isConnected) return;
+
+                    clearTimeout(timer);
+                    toast.classList.add('removing');
+
+                    toast.addEventListener('animationend', () => {
+                        toast.remove();
+                    }, { once: true });
+                }
+
+                close.addEventListener('click', remove);
+
+                if (duration > 0) {
+                    timer = setTimeout(remove, duration);
+                }
+
+                return {
+                    dismiss: remove,
+                    element: toast
+                };
+            }
+
+            return {
+                show,
+
+                success(message, duration = 4000) {
+                    return show(message, {
+                        title: 'Success',
+                        type: 'success',
+                        duration
+                    });
+                },
+
+                error(message, duration = 4000) {
+                    return show(message, {
+                        title: 'Error',
+                        type: 'error',
+                        duration
+                    });
+                },
+
+                warning(message, duration = 4000) {
+                    return show(message, {
+                        title: 'Warning',
+                        type: 'warning',
+                        duration
+                    });
+                },
+
+                info(message, duration = 4000) {
+                    return show(message, {
+                        title: 'Information',
+                        type: 'info',
+                        duration
+                    });
+                }
+            };
+
+        })();
+    </script>
+
+</body>
+
+</html>

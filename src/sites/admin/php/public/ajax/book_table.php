@@ -10,7 +10,7 @@ require_once '/var/www/shared/utils/text_utils.php';
 
 $response = API::get('/books');
 
-$headers = ['ID', 'Title', 'Author', 'Price'];
+$headers = ['ID', 'Title', 'Authors', 'Price'];
 $rows = [];
 
 foreach ($response->getData() as $item) {
@@ -18,11 +18,16 @@ foreach ($response->getData() as $item) {
 
     $bookId = $item['book_id'];
 
+    $authorNames = [];
+    foreach (json_decode($item['authors'], true) ?? [] as $author) {
+        $authorNames[] = $author['name'] ?? 'Unknown author';
+    }
+
     $rows[] = [
         'data' => [
             'id' => $item['book_id'],
             'title' => $item['title'],
-            'author' => $item['author'],
+            'authors' => implode(", ", $authorNames),
             'price' => $item['price']
         ],
         'action' => "openBookModal({$bookId});"

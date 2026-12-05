@@ -15,15 +15,32 @@ class CartController
             ->select(
                 new ColumnName('cart_item_id'),
                 new ColumnName('title'),
-                new ColumnName('a.name AS author'),
+                new ColumnName("COALESCE(
+                        json_agg(
+                                json_build_object(
+                                    'author_id', a.author_id,
+                                    'name', a.name
+                                )
+                                ORDER BY a.name
+                            ) FILTER (WHERE a.name IS NOT NULL),
+                            '[]'::json
+                        ) AS authors"),
                 new ColumnName('price'),
                 new ColumnName('b.image_path'),
                 new ColumnName('quantity')
             )
             ->innerJoin('bookstore.cart_items', 'ci.book_id', 'b.book_id', 'ci')
             ->innerJoin('bookstore.users', 'u.user_id', 'ci.user_id', 'u')
-            ->innerJoin('bookstore.authors', 'a.author_id', 'b.author_id', 'a')
-            ->whereEqual('email', new Constant($email));
+            ->innerJoin('bookstore.book_authors', 'b.book_id', 'ba.book_id', 'ba')
+            ->innerJoin('bookstore.authors', 'a.author_id', 'ba.author_id', 'a')
+            ->whereEqual('email', new Constant($email))
+            ->groupBy([
+                'ci.cart_item_id',
+                'b.title',
+                'b.price',
+                'b.image_path',
+                'ci.quantity'
+            ]);
 
         try {
             $data = $this->db->executeAndReturnAll(

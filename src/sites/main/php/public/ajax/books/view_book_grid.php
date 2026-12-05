@@ -15,7 +15,7 @@ if (!$response->hasError()) {
     foreach ($response->getData() as $book) {
         $bookCards[] = new BookCard(
             $book['title'],
-            $book['author'],
+            json_decode($book['authors'], true),
             getAssetUrl($book['image_path']),
             "/book/{$book['book_id']}",
             $book['price']

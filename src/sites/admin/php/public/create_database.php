@@ -68,7 +68,6 @@ function insertBook(Book $book, PDO $conn): void
             "INSERT INTO Bookstore.Books
         (
             title,
-            author_id,
             book_description,
             price,
             stock_count,
@@ -77,7 +76,6 @@ function insertBook(Book $book, PDO $conn): void
         VALUES
         (
             :title,
-            :author_id,
             :book_description,
             :price,
             :stock_count,
@@ -87,7 +85,6 @@ function insertBook(Book $book, PDO $conn): void
 
         $stmt->execute([
             'title' => $book->Title,
-            'author_id' => $book->Author,
             'book_description' => $book->Description,
             'price' => $book->Price,
             'stock_count' => $book->StockCount,
@@ -115,6 +112,29 @@ function insertBook(Book $book, PDO $conn): void
                 $stmt->execute([
                     'book_id' => $bookId,
                     'genre_id' => $genre
+                ]);
+            }
+        }
+
+        $authorCount = count($book->Authors);
+        if ($authorCount > 0) {
+            $stmt = $conn->prepare(
+                "INSERT INTO bookstore.book_authors
+                (
+                    author_id,
+                    book_id
+                )
+                VALUES
+                (
+                    :author_id,
+                    :book_id
+                )"
+            );
+
+            foreach ($book->Authors as $author) {
+                $stmt->execute([
+                    'author_id' => $author,
+                    'book_id' => $bookId
                 ]);
             }
         }
@@ -512,7 +532,7 @@ function createBooks(PDO $conn): void
 {
     $book1 = new Book();
     $book1->Title = "The Hobbit";
-    $book1->Author = 1;
+    $book1->Authors = [1];
     $book1->Genres = [2, 5];
     $book1->Price = 7.99;
     $book1->StockCount = 30;
@@ -537,7 +557,7 @@ The work has never been out of print. Its ongoing legacy encompasses many adapta
 
     $book2 = new Book();
     $book2->Title = "The Fellowship of the Ring";
-    $book2->Author = 1;
+    $book2->Authors = [1];
     $book2->Genres = [5];
     $book2->Price = 7.99;
     $book2->ImagePath = "img/books/fellowship_of_the_ring.png";
@@ -549,7 +569,7 @@ The volume consists of a foreword, in which the author discusses his writing of 
 
     $book3 = new Book();
     $book3->Title = "The Two Towers";
-    $book3->Author = 1;
+    $book3->Authors = [1];
     $book3->Genres = [5];
     $book3->Price = 7.99;
     $book3->ImagePath = "img/books/the_two_towers.png";
@@ -559,7 +579,7 @@ The volume consists of a foreword, in which the author discusses his writing of 
 
     $book4 = new Book();
     $book4->Title = "The Return of the King";
-    $book4->Author = 1;
+    $book4->Authors = [1];
     $book4->Genres = [5];
     $book4->Price = 7.99;
     $book4->ImagePath = "img/books/the_return_of_the_king.png";
@@ -569,7 +589,7 @@ The volume consists of a foreword, in which the author discusses his writing of 
 
     $book5 = new Book();
     $book5->Title = "The Silmarillion";
-    $book5->Author = 1;
+    $book5->Authors = [1];
     $book5->Genres = [5];
     $book5->Price = 7.99;
     $book5->ImagePath = "img/books/the_silmarillion.png";
@@ -591,7 +611,7 @@ The Silmarillion received a generally poor reception on publication; it sold muc
 
     $book6 = new Book();
     $book6->Title = "Unfinished Tales of Numenor and Middle-Earth";
-    $book6->Author = 1;
+    $book6->Authors = [1];
     $book6->Genres = [5];
     $book6->Price = 7.99;
     $book6->ImagePath = "img/books/unfinished_tales_of_numenor_middle_earth.jpg";
@@ -601,7 +621,7 @@ The Silmarillion received a generally poor reception on publication; it sold muc
 
     $book7 = new Book();
     $book7->Title = "The Fall of Numenor";
-    $book7->Author = 1;
+    $book7->Authors = [1];
     $book7->Genres = [5];
     $book7->Price = 7.99;
     $book7->ImagePath = "img/books/fall_of_numenor.jpg";
@@ -611,7 +631,7 @@ The Silmarillion received a generally poor reception on publication; it sold muc
 
     $book8 = new Book();
     $book8->Title = "Harry Potter and the Philosopher's Stone";
-    $book8->Author = 2;
+    $book8->Authors = [2];
     $book8->Genres = [1];
     $book8->Price = 7.99;
     $book8->ImagePath = "img/books/harry_potter_philosophers_stone.png";
@@ -630,7 +650,7 @@ The Harry Potter series has been used as a source of object lessons in education
 
     $book9 = new Book();
     $book9->Title = "Harry Potter and the Chamber of Secrets";
-    $book9->Author = 2;
+    $book9->Authors = [2];
     $book9->Genres = [1];
     $book9->Price = 7.99;
     $book9->ImagePath = "img/books/harry_potter_chamber_of_secrets.png";
@@ -649,7 +669,7 @@ The film adaptation of the novel, released in 2002, became (at the time) the six
 
     $book10 = new Book();
     $book10->Title = "Harry Potter and the Prisoner of Azkaban";
-    $book10->Author = 2;
+    $book10->Authors = [2];
     $book10->Genres = [1];
     $book10->Price = 7.99;
     $book10->ImagePath = "img/books/harry_potter_prisoner_of_azkaban.png";
@@ -665,7 +685,7 @@ The film adaptation of the novel was released in 2004, grossing more than $796 m
 
     $book11 = new Book();
     $book11->Title = "Harry Potter and the Goblet of Fire";
-    $book11->Author = 2;
+    $book11->Authors = [2];
     $book11->Genres = [1];
     $book11->Price = 7.99;
     $book11->ImagePath = "img/books/harry_potter_goblet_of_fire.png";
@@ -678,7 +698,7 @@ The book was published in the United Kingdom by Bloomsbury and in the United Sta
 
     $book12 = new Book();
     $book12->Title = "Harry Potter and the Order of the Phoenix";
-    $book12->Author = 2;
+    $book12->Authors = [2];
     $book12->Genres = [1];
     $book12->Price = 7.99;
     $book12->ImagePath = "img/books/harry_potter_order_of_the_phoenix.png";
@@ -691,7 +711,7 @@ Harry Potter and the Order of the Phoenix won several awards, including the Amer
 
     $book13 = new Book();
     $book13->Title = "Harry Potter and the Half Blood Prince";
-    $book13->Author = 2;
+    $book13->Authors = [2];
     $book13->Genres = [1];
     $book13->Price = 7.99;
     $book13->ImagePath = "img/books/harry_potter_half_blood_prince.png";
@@ -707,7 +727,7 @@ Reviewers noted that the book had a darker tone than its predecessors, though it
 
     $book14 = new Book();
     $book14->Title = "Harry Potter and the Deathly Hallows";
-    $book14->Author = 2;
+    $book14->Authors = [2];
     $book14->Genres = [1];
     $book14->Price = 7.99;
     $book14->ImagePath = "img/books/harry_potter_and_the_deathly_hallows.jpg";
@@ -722,7 +742,7 @@ A film adaptation of the novel was released in two parts: Harry Potter and the D
 
     $book15 = new Book();
     $book15->Title = "The Hunger Games";
-    $book15->Author = 3;
+    $book15->Authors = [3];
     $book15->Genres = [3, 4];
     $book15->Price = 7.99;
     $book15->ImagePath = "img/books/the_hunger_games.jpg";
@@ -747,7 +767,7 @@ A prequel novel, titled The Ballad of Songbirds and Snakes, about the early days
 
     $book16 = new Book();
     $book16->Title = "The Hunger Games: Catching Fire";
-    $book16->Author = 3;
+    $book16->Authors = [3];
     $book16->Genres = [3, 4];
     $book16->Price = 7.99;
     $book16->ImagePath = "img/books/the_hunger_games_catching_fire.jpg";
@@ -763,7 +783,7 @@ A film adaptation, The Hunger Games: Catching Fire, was released on November 22,
 
     $book17 = new Book();
     $book17->Title = "The Hunger Games: Mockingjay";
-    $book17->Author = 3;
+    $book17->Authors = [3];
     $book17->Genres = [3, 4];
     $book17->Price = 7.99;
     $book17->ImagePath = "img/books/the_hunger_games_mockingjay.jpg";
@@ -776,7 +796,7 @@ The hardcover and audiobook editions of Mockingjay were published by Scholastic 
 
     $book18 = new Book();
     $book18->Title = "The Ballad of Songbirds and Snakes";
-    $book18->Author = 3;
+    $book18->Authors = [3];
     $book18->Genres = [3, 4];
     $book18->Price = 7.99;
     $book18->ImagePath = "img/books/ballad_of_songbirds_and_snakes.jpg";
@@ -786,7 +806,7 @@ The hardcover and audiobook editions of Mockingjay were published by Scholastic 
 
     $book19 = new Book();
     $book19->Title = "A Game of Thrones";
-    $book19->Author = 4;
+    $book19->Authors = [4];
     $book19->Genres = [5];
     $book19->Price = 12.50;
     $book19->ImagePath = "img/books/a_game_of_thrones.jpg";
@@ -796,7 +816,7 @@ The hardcover and audiobook editions of Mockingjay were published by Scholastic 
 
     $book20 = new Book();
     $book20->Title = "A Clash of Kings";
-    $book20->Author = 4;
+    $book20->Authors = [4];
     $book20->Genres = [5];
     $book20->Price = 12.50;
     $book20->ImagePath = "img/books/a_clash_of_kings.jpg";
@@ -809,7 +829,7 @@ As a prophecy of doom cuts across the sky - a comet the colour of blood and flam
 
     $book21 = new Book();
     $book21->Title = "A Storm of Swords: Part 1 Steel and Snow";
-    $book21->Author = 4;
+    $book21->Authors = [4];
     $book21->Genres = [5];
     $book21->Price = 12.50;
     $book21->ImagePath = "img/books/a_storm_of_swords_part_1.jpg";
@@ -825,7 +845,7 @@ Throughout Westeros, the war for the Iron Throne rages more fiercely than ever, 
 
     $book22 = new Book();
     $book22->Title = "A Storm of Swords: Part 2 Blood and Gold";
-    $book22->Author = 4;
+    $book22->Authors = [4];
     $book22->Genres = [5];
     $book22->Price = 12.50;
     $book22->ImagePath = "img/books/a_storm_of_swords_part_2.jpg";
@@ -841,7 +861,7 @@ Meanwhile, across the ocean, Daenerys Stormborn, the last heir of the Dragon Kin
 
     $book23 = new Book();
     $book23->Title = "A Feast for Crows";
-    $book23->Author = 4;
+    $book23->Authors = [4];
     $book23->Genres = [5];
     $book23->Price = 12.50;
     $book23->ImagePath = "img/books/a_feast_for_crows.jpg";
@@ -857,7 +877,7 @@ From the icy north, where Others threaten the Wall, apprentice Maester Samwell T
 
     $book24 = new Book();
     $book24->Title = "A Dance With Dragons: Part 1 Dreams and Dust";
-    $book24->Author = 4;
+    $book24->Authors = [4];
     $book24->Genres = [5];
     $book24->Price = 12.50;
     $book24->ImagePath = "img/books/a_dance_with_dragons_part_1.jpg";
@@ -873,7 +893,7 @@ To the north lies the great Wall of ice and stone - a structure only as strong a
 
     $book25 = new Book();
     $book25->Title = "A Dance With Dragons: Part 2 After the Feast";
-    $book25->Author = 4;
+    $book25->Authors = [4];
     $book25->Genres = [5];
     $book25->Price = 12.50;
     $book25->ImagePath = "img/books/a_dance_with_dragons_part_2.jpg";
@@ -889,7 +909,7 @@ On all sides bitter conflicts are reigniting, played out by a grand cast of outl
 
     $book26 = new Book();
     $book26->Title = "Nineteen Eighty-Four";
-    $book26->Author = 5;
+    $book26->Authors = [5];
     $book26->Genres = [4, 6];
     $book26->Price = 7.99;
     $book26->ImagePath = "img/books/1984.jpg";
@@ -908,7 +928,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book27 = new Book();
     $book27->Title = "Jane Eyre";
-    $book27->Author = 6;
+    $book27->Authors = [6];
     $book27->Genres = [6];
     $book27->Price = 7.99;
     $book27->ImagePath = "img/books/jane_eyre.jpg";
@@ -922,7 +942,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book28 = new Book();
     $book28->Title = "Wuthering Heights";
-    $book28->Author = 7;
+    $book28->Authors = [7];
     $book28->Genres = [8, 9];
     $book28->Price = 7.99;
     $book28->ImagePath = "img/books/wuthering_heights.jpg";
@@ -936,7 +956,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book29 = new Book();
     $book29->Title = "Dracula";
-    $book29->Author = 8;
+    $book29->Authors = [8];
     $book29->Genres = [9, 10];
     $book29->Price = 7.99;
     $book29->ImagePath = "img/books/dracula.jpg";
@@ -952,7 +972,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book30 = new Book();
     $book30->Title = "Frankenstein";
-    $book30->Author = 9;
+    $book30->Authors = [9];
     $book30->Genres = [8, 9];
     $book30->Price = 7.99;
     $book30->ImagePath = "img/books/frankenstein.jpg";
@@ -968,7 +988,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book31 = new Book();
     $book31->Title = "Alice's Adventures in Wonderland";
-    $book31->Author = 10;
+    $book31->Authors = [10];
     $book31->Genres = [1];
     $book31->Price = 7.99;
     $book31->ImagePath = "img/books/alices_adventures_in_wonderland.webp";
@@ -982,7 +1002,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book32 = new Book();
     $book32->Title = "The Secret Garden";
-    $book32->Author = 11;
+    $book32->Authors = [11];
     $book32->Genres = [11];
     $book32->Price = 7.99;
     $book32->ImagePath = "img/books/the_secret_garden.jpg";
@@ -992,7 +1012,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book33 = new Book();
     $book33->Title = "Treasure Island";
-    $book33->Author = 12;
+    $book33->Authors = [12];
     $book33->Genres = [12, 13];
     $book33->Price = 7.99;
     $book33->ImagePath = "img/books/treasure_island.jpg";
@@ -1006,7 +1026,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book34 = new Book();
     $book34->Title = "The Picture of Dorian Gray";
-    $book34->Author = 13;
+    $book34->Authors = [13];
     $book34->Genres = [9, 10, 13];
     $book34->Price = 7.99;
     $book34->ImagePath = "img/books/the_picture_of_dorian_gray.jpg";
@@ -1020,7 +1040,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book35 = new Book();
     $book35->Title = "Little Women";
-    $book35->Author = 14;
+    $book35->Authors = [14];
     $book35->Genres = [15];
     $book35->Price = 7.99;
     $book35->ImagePath = "img/books/little_women.jpg";
@@ -1036,7 +1056,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book36 = new Book();
     $book36->Title = "Great Expectations";
-    $book36->Author = 15;
+    $book36->Authors = [15];
     $book36->Genres = [16];
     $book36->Price = 7.99;
     $book36->ImagePath = "img/books/great-expectations-9781416503002_hr.jpg";
@@ -1050,7 +1070,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book37 = new Book();
     $book37->Title = "The Time Machine";
-    $book37->Author = 16;
+    $book37->Authors = [16];
     $book37->Genres = [4, 17, 18];
     $book37->Price = 7.99;
     $book37->ImagePath = "img/books/the_time_machine.jpg";
@@ -1068,7 +1088,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book38 = new Book();
     $book38->Title = "The Count of Monte Cristo";
-    $book38->Author = 17;
+    $book38->Authors = [17];
     $book38->Genres = [13];
     $book38->Price = 7.99;
     $book38->ImagePath = "img/books/the_count_of_monte_cristo.webp";
@@ -1086,7 +1106,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book39 = new Book();
     $book39->Title = "The Adventures of Sherlock Holmes";
-    $book39->Author = 18;
+    $book39->Authors = [18];
     $book39->Genres = [19];
     $book39->Price = 7.99;
     $book39->ImagePath = "img/books/the_adventures_of_sherlock_holmes.jpg";
@@ -1098,7 +1118,7 @@ Nineteen Eighty-Four has become a classic literary example of political and dyst
 
     $book40 = new Book();
     $book40->Title = "The Wind in the Willows";
-    $book40->Author = 19;
+    $book40->Authors = [19];
     $book40->Genres = [11];
     $book40->Price = 7.99;
     $book40->ImagePath = "img/books/the_wind_in_the_willows.jpg";
@@ -1161,12 +1181,10 @@ try {
         CREATE TABLE IF NOT EXISTS bookstore.books (
             book_id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
             title VARCHAR(50) NOT NULL,
-            author_id INTEGER NOT NULL,
             book_description TEXT NOT NULL,
             price DECIMAL(10,2) NOT NULL,
             stock_count INTEGER NOT NULL,
-            image_path VARCHAR(150),
-            FOREIGN KEY (author_id) REFERENCES bookstore.authors(author_id)
+            image_path VARCHAR(150)
         )
     ");
     echo 'Created books table<br>';
@@ -1181,6 +1199,17 @@ try {
         )
     ");
     echo 'Created book_genres table<br>';
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS bookstore.book_authors(
+            author_id INTEGER,
+            book_id INTEGER,
+            PRIMARY KEY (author_id, book_id),
+            FOREIGN KEY (author_id) REFERENCES bookstore.authors(author_id),
+            FOREIGN KEY (book_id) REFERENCES bookstore.books(book_id)
+        )
+    ");
+    echo 'Created book_authors table<br>';
 
     $pdo->exec("
         CREATE TABLE IF NOT EXISTS bookstore.users (

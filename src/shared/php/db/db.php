@@ -57,19 +57,26 @@ abstract class QueryCompiler
     abstract protected function buildGroupByString(QueryBuilder $queryBuilder): string;
 }
 
-class ColumnName
+class SqlExpression {}
+
+class ColumnName extends SqlExpression
 {
     public function __construct(public readonly string $columnName, public readonly ?string $alias = null) {}
 }
 
-class ColumnCount
+class ColumnCount extends SqlExpression
 {
     public function __construct(public readonly string $columnName, public readonly ?string $alias = null) {}
 }
 
-class Constant
+class Constant extends SqlExpression
 {
     public function __construct(public readonly mixed $value) {}
+}
+
+class JsonBuildObject extends SqlExpression
+{
+    public function __construct(public readonly array $columns, public readonly string $alias) {}
 }
 
 class QueryBuilder

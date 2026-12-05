@@ -28,24 +28,46 @@ class BookController
             ->select(
                 new ColumnName("b.book_id"),
                 new ColumnName("b.title"),
-                new ColumnName("a.name AS author"),
+                new ColumnName("COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'author_id', a.author_id,
+                                'name', a.name
+                            )
+                            ORDER BY a.name
+                        )
+                        FROM bookstore.book_authors ba
+                        INNER JOIN bookstore.authors a
+                            ON ba.author_id = a.author_id
+                        WHERE ba.book_id = b.book_id
+                    ),
+                    '[]'::json
+                ) AS authors"),
                 new ColumnName("b.book_description"),
                 new ColumnName("b.price"),
                 new ColumnName("b.stock_count"),
                 new ColumnName("b.image_path"),
                 new ColumnName("COALESCE(
-                    json_agg(
-                        json_build_object(
-                            'genre_id', g.genre_id,
-                            'name', g.name
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'genre_id', g.genre_id,
+                                'name', g.name
+                            )
+                            ORDER BY g.name
                         )
-                        ORDER BY g.name
-                    ) FILTER (WHERE g.name IS NOT NULL),
+                        FROM bookstore.book_genres bg
+                        INNER JOIN bookstore.genres g
+                            ON bg.genre_id = g.genre_id
+                        WHERE bg.book_id = b.book_id
+                    ),
                     '[]'::json
                 ) AS genres")
             )
-            ->innerJoin('bookstore.authors', 'b.author_id', 'a.author_id', 'a')
             ->leftJoin('bookstore.book_genres', 'b.book_id ', 'bg.book_id', 'bg')
+            ->leftJoin('bookstore.book_authors', 'b.book_id ', 'ba.book_id', 'ba')
+            ->innerJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
             ->leftJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
             ->whereILike('b.title', new Constant("%{$title}%"))
             ->whereILike('a.name', new Constant("%{$author}%"))
@@ -94,24 +116,46 @@ class BookController
             ->select(
                 new ColumnName('b.book_id'),
                 new ColumnName('b.title'),
-                new ColumnName('a.name', 'author'),
+                new ColumnName("COALESCE(
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'author_id', a.author_id,
+                                'name', a.name
+                            )
+                            ORDER BY a.name
+                        )
+                        FROM bookstore.book_authors ba
+                        INNER JOIN bookstore.authors a
+                            ON ba.author_id = a.author_id
+                        WHERE ba.book_id = b.book_id
+                    ),
+                    '[]'::json
+                ) AS authors"),
                 new ColumnName('b.book_description'),
                 new ColumnName('b.price'),
                 new ColumnName('b.stock_count'),
                 new ColumnName('b.image_path'),
                 new ColumnName("COALESCE(
-                        json_agg(
-                                json_build_object(
-                                    'genre_id', g.genre_id,
-                                    'name', g.name
-                                )
-                                ORDER BY g.name
-                            ) FILTER (WHERE g.name IS NOT NULL),
-                            '[]'::json
-                        ) AS genres")
+                    (
+                        SELECT json_agg(
+                            json_build_object(
+                                'genre_id', g.genre_id,
+                                'name', g.name
+                            )
+                            ORDER BY g.name
+                        )
+                        FROM bookstore.book_genres bg
+                        INNER JOIN bookstore.genres g
+                            ON bg.genre_id = g.genre_id
+                        WHERE bg.book_id = b.book_id
+                    ),
+                    '[]'::json
+                ) AS genres")
             )
-            ->innerJoin('bookstore.authors', 'b.author_id', 'a.author_id', 'a')
             ->leftJoin('bookstore.book_genres', 'b.book_id ', 'bg.book_id', 'bg')
+            ->leftJoin('bookstore.book_authors', 'b.book_id ', 'ba.book_id', 'ba')
+            ->innerJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
             ->leftJoin('bookstore.genres', 'bg.genre_id ', 'g.genre_id', 'g')
             ->whereEqual('b.book_id', new Constant($id))
             ->groupBy([

@@ -5,40 +5,49 @@ require_once '/var/www/shared/utils/file_utils.php';
 
 class BookCard implements Control
 {
-    public function __construct(private string $title, private string $author, private string $imagePath, private string $url, private float $price) {}
+    public function __construct(private string $title, private array $authors, private string $imagePath, private string $url, private float $price) {}
 
     public function render(): string
     {
         $displayImagePath = sanitiseAssetUrl($this->imagePath);
         $displayTitle = htmlspecialchars($this->title);
-        $displayAuthor = htmlspecialchars($this->author);
         $displayUrl = htmlspecialchars($this->url);
         $price = $this->price;
         $displayPrice = number_format($price, 2);
 
-        return "
+        ob_start();
+?>
+
         <div class='card'>
 
             <img
-                src='{$displayImagePath}'
-                alt='{$displayTitle}'>
+                src='<?= $displayImagePath ?>'
+                alt='<?= $displayTitle  ?>'>
 
             <h3>
-                {$displayTitle}
+                <?= $displayTitle ?>
             </h3>
 
-            <p>
-                {$displayAuthor}
-            </p>
+
+            <?php foreach ($this->authors as $author): ?>
+                <?php $displayAuthor = htmlspecialchars($author['name']); ?>
+                <p>
+                    <?= $displayAuthor ?>
+                </p>
+            <?php endforeach ?>
+
 
             <p class='price'>
-                £{$displayPrice}
+                £<?= $displayPrice ?>
             </p>
 
-            <a href='{$displayUrl}'>
+            <a href='<?= $displayUrl ?>'>
                 View more
             </a>
 
-        </div>";
+        </div>
+
+<?php
+        return ob_get_clean();
     }
 }
