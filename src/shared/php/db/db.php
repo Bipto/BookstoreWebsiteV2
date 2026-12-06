@@ -8,6 +8,18 @@ enum QueryType
     case UPDATE;
 }
 
+enum SortOrder
+{
+    case ASCENDING;
+    case DESCENDING;
+}
+
+enum NullOrder
+{
+    case FIRST;
+    case LAST;
+}
+
 class CompiledQuery
 {
     public function __construct(private string $sql, private array $bindings) {}
@@ -50,33 +62,308 @@ abstract class QueryCompiler
         return new CompiledQuery($sqlOutput, $paramBindings);
     }
 
-    abstract protected function buildOperationString(QueryBuilder $queryBuilder, array &$params, int &$parameterCounter): string;
-    abstract protected function buildWhereString(QueryBuilder $queryBuilder, array &$params, int &$parameterCounter): string;
-    abstract protected function buildJoinString(QueryBuilder $queryBuilder): string;
-    abstract protected function buildOffsetLimitString(QueryBuilder $queryBuilder): string;
-    abstract protected function buildGroupByString(QueryBuilder $queryBuilder): string;
+    protected function buildSelectQuery(array $selects, string $table, ?string $alias, array &$params, int &$parameterCounter): string
+    {
+        $sqlOutput = 'SELECT ';
+        $selectCount = count($selects);
+
+        if ($selectCount === 0) {
+            $sqlOutput .= " *";
+        } else {
+            for ($index = 0; $index < $selectCount; $index++) {
+                $select = $selects[$index];
+                if ($select instanceof ColumnName) {
+                    $sqlOutput .= $this->resolveColumnName($select);
+                } else if ($select instanceof ColumnCount) {
+                    $sqlOutput .= $this->resolveColumnCount($select);
+                } else if ($select instanceof Constant) {
+                    $sqlOutput .= $this->resolveConstant($select);
+                } else {
+                    throw new Exception("Failed to find a valid select type");
+                }
+
+                if ($selectCount > 1 && $index < $selectCount - 1) {
+                    $sqlOutput .= ', ';
+                }
+            }
+        }
+
+        $sqlOutput .= " FROM {$table}";
+
+        if ($alias !== null) {
+            $sqlOutput .= " AS {$alias}";
+        }
+
+        return $sqlOutput;
+    }
+    protected function buildInsertQuery(array $inserts, string $table, array &$params, int &$parameterCounter): string
+    {
+        $keysSQL = '';
+        $valuesSQL = '';
+        $valueCount = count($inserts);
+
+        for ($index = 0; $index < $valueCount; $index++) {
+            $insert = $inserts[$index];
+            $bindingName = $this->createBindingParameterName($parameterCounter);
+
+            $keysSQL .= $insert['key'];
+            $valuesSQL .= $bindingName;
+            $params[$bindingName] = $insert['value'];
+
+            if ($valueCount > 1 && $index < $valueCount - 1) {
+                $keysSQL .= ", ";
+                $valuesSQL .= ", ";
+            }
+        }
+
+        $sqlOutput = "INSERT INTO {$table} ({$keysSQL}) VALUES ({$valuesSQL})";
+        return $sqlOutput;
+    }
+
+    protected function buildUpdateQiery(array $updates, string $table, array &$params, int &$parameterCounter): string
+    {
+        $updateSQL = '';
+
+        $valueCount = count($updates);
+
+        for ($index = 0; $index < $valueCount; $index++) {
+            $insert = $updates[$index];
+            $bindingName = $this->createBindingParameterName($parameterCounter);
+
+            $updateSQL .= "{$insert['key']} = {$bindingName}";
+            $params[$bindingName] = $insert['value'];
+
+            if ($valueCount > 1 && $index < $valueCount - 1) {
+                $updateSQL .= ", ";
+            }
+        }
+
+        $sqlOutput = "UPDATE {$table} SET {$updateSQL}";
+        return $sqlOutput;
+    }
+
+    protected function buildDeleteQuery(string $table): string
+    {
+        return "DELETE FROM {$table}";
+    }
+
+    protected function buildOperationString(QueryBuilder $queryBuilder, array &$params, int &$parameterCounter): string
+    {
+        $sqlOutput = '';
+        [$table, $alias] = $queryBuilder->getTable();
+
+        switch ($queryBuilder->getQueryType()) {
+            case QueryType::SELECT: {
+                    $sqlOutput .= $this->buildSelectQuery($queryBuilder->getSelects(), $table, $alias, $params, $parameterCounter);
+                    break;
+                }
+            case QueryType::INSERT: {
+                    $sqlOutput .= $this->buildInsertQuery($queryBuilder->getInserts(), $table, $params, $parameterCounter);
+                    break;
+                }
+            case QueryType::UPDATE: {
+                    $sqlOutput .= $this->buildUpdateQiery($queryBuilder->getUpdates(), $table, $params, $parameterCounter);
+                    break;
+                }
+            case QueryType::DELETE: {
+                    $sqlOutput = $this->buildDeleteQuery($table);
+                    break;
+                }
+            default:
+                throw new Exception("Invalid query type");
+        }
+
+        return $sqlOutput;
+    }
+
+    protected function buildWhereString(QueryBuilder $queryBuilder, array &$params, int &$parameterCounter): string
+    {
+        $sqlOutput = '';
+
+        $wheres = $queryBuilder->getWheres();
+        $whereCount = count($wheres);
+
+        if ($whereCount > 0) {
+            $sqlOutput .= ' WHERE ';
+            $whereIndex = 0;
+
+            foreach ($wheres as $where) {
+                switch ($where['type']) {
+                    case 'column': {
+                            $value = $where['value'];
+                            if ($value instanceof Constant) {
+                                $generatedParamName = $this->createBindingParameterName($parameterCounter);
+                                $sqlOutput .= "{$where['key']} {$where['operator']} {$generatedParamName}";
+                                $params[$generatedParamName] = $value->value;
+                            } else if ($value instanceof ColumnName) {
+                                $sqlOutput .= "{$where['key']} {$where['operator']} {$value->columnName}";
+                            } else {
+                                throw new Exception("Invalid where clause");
+                            }
+
+                            if ($whereIndex++ !== $whereCount - 1) {
+                                $sqlOutput .= " {$where['join']} ";
+                            }
+
+                            break;
+                        }
+                    case 'in': {
+                            $data = $where['values'];
+                            if (is_array($data)) {
+                                $placeholders = [];
+                                foreach ($data as $value) {
+                                    $generatedParamName = $this->createBindingParameterName($parameterCounter);
+                                    $params[$generatedParamName] = $value;
+                                    $placeholders[] = $generatedParamName;
+                                }
+                                $paramsArray = implode(', ', $placeholders);
+                                $sqlOutput .= "{$where['key']} IN ({$paramsArray})";
+                            } else if ($data instanceof ColumnName) {
+                                $sqlOutput .= "{$where['key']} IN {$value->columnName}";
+                            } else {
+                                throw new Exception("Invalid IN clause");
+                            }
+
+                            break;
+                        }
+                    case 'exists': {
+                            $query = $where['query'];
+                            $compiledQuery = $this->compileImpl($query, $parameterCounter);
+
+                            $sqlOutput .= "EXISTS ({$compiledQuery->getSQL()})";
+
+                            foreach ($compiledQuery->getBindings() as $key => $value) {
+                                $params[$key] = $value;
+                            }
+
+                            if ($whereIndex++ !== $whereCount - 1) {
+                                $sqlOutput .= " {$where['join']} ";
+                            }
+                            break;
+                        }
+                    default:
+                        throw new Exception('Invalid where clause');
+                }
+            }
+        }
+
+        return $sqlOutput;
+    }
+
+    protected function buildJoinString(QueryBuilder $queryBuilder): string
+    {
+        $joins = $queryBuilder->getJoins();
+
+        if (count($joins) === 0)
+            return '';
+
+        $sql = '';
+        foreach ($joins as $join) {
+            $sql .= " {$join['type']} JOIN {$join['table']}";
+
+            if ($join['alias'] !== null) {
+                $sql .= " AS {$join['alias']}";
+            }
+
+            $sql .= " ON {$join['column1']} = {$join['column2']}";
+        }
+
+        return $sql;
+    }
+
+    protected function buildOffsetLimitString(QueryBuilder $queryBuilder): string
+    {
+        $limit = $queryBuilder->getLimit();
+        $offset = $queryBuilder->getOffset();
+
+        $sql = '';
+
+        if ($limit != null) {
+            $sql .= " LIMIT {$limit}";
+        }
+
+        if ($offset != null) {
+            $sql .= " OFFSET {$offset}";
+        }
+
+        return $sql;
+    }
+
+    protected function buildGroupByString(QueryBuilder $queryBuilder): string
+    {
+        $groupBys = $queryBuilder->getGroupBys();
+
+        if (count($groupBys) === 0) {
+            return '';
+        }
+
+        return ' GROUP BY '
+            . implode(', ', $groupBys);
+    }
+
+    protected function resolveColumnName(ColumnName $column): string
+    {
+        $sqlOutput = $column->columnName;
+
+        if ($column->alias) {
+            $sqlOutput .= " AS {$column->alias}";
+        }
+
+        return $sqlOutput;
+    }
+
+    protected function resolveColumnCount(ColumnCount $count): string
+    {
+        $sqlOutput = "COUNT({$count->columnName})";
+
+        if ($count->alias) {
+            $sqlOutput .= " AS {$count->alias}";
+        }
+
+        return $sqlOutput;
+    }
+
+    protected function resolveConstant(Constant $constant): string
+    {
+        return "{$constant->value}";
+    }
+
+    abstract protected function resolveJsonBuildObject(JsonBuildObject $jsonBuildObject): string;
+    abstract protected function resolveJsonAgg(JsonAgg $jsonAgg): string;
 }
 
-class SqlExpression {}
-
-class ColumnName extends SqlExpression
+class ColumnName
 {
     public function __construct(public readonly string $columnName, public readonly ?string $alias = null) {}
 }
 
-class ColumnCount extends SqlExpression
+class ColumnCount
 {
     public function __construct(public readonly string $columnName, public readonly ?string $alias = null) {}
 }
 
-class Constant extends SqlExpression
+class Constant
 {
     public function __construct(public readonly mixed $value) {}
 }
 
-class JsonBuildObject extends SqlExpression
+class JsonBuildObject
 {
-    public function __construct(public readonly array $columns, public readonly string $alias) {}
+    public function __construct(public readonly array $columns) {}
+}
+
+class JsonAgg
+{
+    public function __construct(public readonly string|JsonBuildObject $expression, ?array $orderBy = null, SortOrder $sortOrder = SortOrder::ASCENDING, NullOrder $nullOrder = NullOrder::FIRST) {}
+}
+
+class JsonObject {}
+
+class JsonArray {}
+
+class Coalesce
+{
+    public function __construct() {}
 }
 
 class QueryBuilder
@@ -99,7 +386,7 @@ class QueryBuilder
         return new QueryBuilder($table, $alias);
     }
 
-    public function select(ColumnName|ColumnCount|Constant ...$columns): self
+    public function select(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject ...$columns): self
     {
         $this->queryType = QueryType::SELECT;
 
