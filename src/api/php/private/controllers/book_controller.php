@@ -28,42 +28,40 @@ class BookController
             ->select(
                 new ColumnName("b.book_id"),
                 new ColumnName("b.title"),
-                new ColumnName("COALESCE(
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'author_id', a.author_id,
-                                'name', a.name
-                            )
-                            ORDER BY a.name
-                        )
-                        FROM bookstore.book_authors ba
-                        INNER JOIN bookstore.authors a
-                            ON ba.author_id = a.author_id
-                        WHERE ba.book_id = b.book_id
-                    ),
-                    '[]'::json
-                ) AS authors"),
+                new Coalesce(
+                    'authors',
+                    [
+                        new JsonAgg(
+                            new JsonBuildObject(
+                                [
+                                    'author_id' => 'a.author_id',
+                                    'name' => 'a.name'
+                                ]
+                            ),
+                            ['a.name'],
+                        ),
+                        new JsonArray()
+                    ]
+                ),
                 new ColumnName("b.book_description"),
                 new ColumnName("b.price"),
                 new ColumnName("b.stock_count"),
                 new ColumnName("b.image_path"),
-                new ColumnName("COALESCE(
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'genre_id', g.genre_id,
-                                'name', g.name
-                            )
-                            ORDER BY g.name
-                        )
-                        FROM bookstore.book_genres bg
-                        INNER JOIN bookstore.genres g
-                            ON bg.genre_id = g.genre_id
-                        WHERE bg.book_id = b.book_id
-                    ),
-                    '[]'::json
-                ) AS genres")
+                new Coalesce(
+                    'genres',
+                    [
+                        new JsonAgg(
+                            new JsonBuildObject(
+                                [
+                                    'genre_id' => 'g.genre_id',
+                                    'name' => 'g.name'
+                                ]
+                            ),
+                            ['g.name']
+                        ),
+                        new JsonArray()
+                    ]
+                ),
             )
             ->leftJoin('bookstore.book_genres', 'b.book_id ', 'bg.book_id', 'bg')
             ->leftJoin('bookstore.book_authors', 'b.book_id ', 'ba.book_id', 'ba')

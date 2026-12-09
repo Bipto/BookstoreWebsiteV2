@@ -8,8 +8,13 @@ class PostgresCompiler extends QueryCompiler
     {
         $sql = "json_build_object(";
 
-        foreach ($jsonBuildObject->columns as [$columnName, $columnAlias]) {
-            $sql .= "'{$columnName}', {$columnAlias}";
+        $columnCount = 0;
+        foreach ($jsonBuildObject->columns as $columnName => $columnAlias) {
+            $sql .= "'{$columnName}', {$columnAlias} ";
+
+            if ($columnCount++ < count($jsonBuildObject->columns) - 1) {
+                $sql .= ", ";
+            }
         }
 
         $sql .= ")";
@@ -31,5 +36,10 @@ class PostgresCompiler extends QueryCompiler
 
         $sql .= ")";
         return $sql;
+    }
+
+    protected function resolveJsonArray(JsonArray $jsonArray): string
+    {
+        return "'[]'::json";
     }
 }

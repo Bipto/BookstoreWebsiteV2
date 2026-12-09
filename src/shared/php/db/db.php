@@ -72,15 +72,8 @@ abstract class QueryCompiler
         } else {
             for ($index = 0; $index < $selectCount; $index++) {
                 $select = $selects[$index];
-                if ($select instanceof ColumnName) {
-                    $sqlOutput .= $this->resolveColumnName($select);
-                } else if ($select instanceof ColumnCount) {
-                    $sqlOutput .= $this->resolveColumnCount($select);
-                } else if ($select instanceof Constant) {
-                    $sqlOutput .= $this->resolveConstant($select);
-                } else {
-                    throw new Exception("Failed to find a valid select type");
-                }
+
+                $sqlOutput .= $this->resolveSqlExpression($select);
 
                 if ($selectCount > 1 && $index < $selectCount - 1) {
                     $sqlOutput .= ', ';
@@ -96,6 +89,44 @@ abstract class QueryCompiler
 
         return $sqlOutput;
     }
+
+    protected function resolveSqlExpression(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject|Coalesce|JsonArray $expression)
+    {
+        $sqlOutput = "";
+
+        if ($expression instanceof ColumnName) {
+            $sqlOutput .= $this->resolveColumnName($expression);
+        } else if ($expression instanceof ColumnCount) {
+            $sqlOutput .= $this->resolveColumnCount($expression);
+        } else if ($expression instanceof Constant) {
+            $sqlOutput .= $this->resolveConstant($expression);
+        } else if ($expression instanceof JsonAgg) {
+            $sqlOutput .= $this->resolveJsonAgg($expression);
+        } else if ($expression instanceof JsonBuildObject) {
+            $sqlOutput .= $this->resolveJsonBuildObject($expression);
+        } else if ($expression instanceof Coalesce) {
+            $sqlOutput .= "COALESCE(";
+
+            for ($i = 0; $i < count($expression->values); $i++) {
+                $value = $expression->values[$i];
+
+                $sqlOutput .= $this->resolveSqlExpression($value);
+
+                if ($i < count($expression->values) - 1) {
+                    $sqlOutput .= ", ";
+                }
+            }
+
+            $sqlOutput .= ") AS {$expression->alias}";
+        } else if ($expression instanceof JsonArray) {
+            $sqlOutput .= $this->resolveJsonArray($expression);
+        } else {
+            throw new Exception("Failed to find a valid select type");
+        }
+
+        return $sqlOutput;
+    }
+
     protected function buildInsertQuery(array $inserts, string $table, array &$params, int &$parameterCounter): string
     {
         $keysSQL = '';
@@ -330,6 +361,7 @@ abstract class QueryCompiler
 
     abstract protected function resolveJsonBuildObject(JsonBuildObject $jsonBuildObject): string;
     abstract protected function resolveJsonAgg(JsonAgg $jsonAgg): string;
+    abstract protected function resolveJsonArray(JsonArray $jsonArray): string;
 }
 
 class ColumnName
@@ -363,7 +395,7 @@ class JsonArray {}
 
 class Coalesce
 {
-    public function __construct() {}
+    public function __construct(public string $alias, public array $values) {}
 }
 
 class QueryBuilder
@@ -386,7 +418,7 @@ class QueryBuilder
         return new QueryBuilder($table, $alias);
     }
 
-    public function select(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject ...$columns): self
+    public function select(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject|Coalesce ...$columns): self
     {
         $this->queryType = QueryType::SELECT;
 
