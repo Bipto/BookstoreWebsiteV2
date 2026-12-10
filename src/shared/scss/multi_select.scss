@@ -1,0 +1,127 @@
+.multi-select {
+    width: 100%;
+    position: relative;
+}
+
+.multi-select-selected {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    min-height: 34px;
+}
+
+.multi-select-empty {
+    color: #999;
+    font-size: 14px;
+    margin: 0;
+}
+
+.multi-select-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #eef2ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.multi-select-remove {
+    border: none;
+    background: transparent;
+    color: #6366f1;
+    cursor: pointer;
+    font-size: 17px;
+    line-height: 1;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.multi-select-remove:hover {
+    color: #dc2626;
+}
+
+.multi-select-search-wrapper {
+    position: relative;
+}
+
+.multi-select-search {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 11px 38px 11px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.multi-select-search:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, .12);
+}
+
+.multi-select-search-icon {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    font-size: 20px;
+    pointer-events: none;
+}
+
+.multi-select-dropdown {
+    position: absolute;
+    z-index: 100;
+    top: calc(100% + 5px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .10);
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.multi-select-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background: transparent;
+    border: none;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+    color: #374151;
+}
+
+.multi-select-option:hover,
+.multi-select-option:focus {
+    background: #f3f4f6;
+    outline: none;
+}
+
+.multi-select-option-add {
+    color: #6366f1;
+    font-size: 18px;
+}
+
+.multi-select-no-results {
+    padding: 12px;
+    font-size: 13px;
+    color: #999;
+    text-align: center;
+}
+
+[x-cloak] {
+    display: none !important;
+}

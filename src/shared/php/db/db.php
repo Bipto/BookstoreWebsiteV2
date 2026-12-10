@@ -14,10 +14,27 @@ enum SortOrder
     case DESCENDING;
 }
 
+function sortOrderToString(SortOrder $order): string
+{
+    switch ($order) {
+        case SortOrder::ASCENDING:
+            return "ASC";
+        case SortOrder::DESCENDING:
+            return "DESC";
+        default:
+            throw new Exception("Invalid sort order");
+    }
+}
+
 enum NullOrder
 {
     case FIRST;
     case LAST;
+}
+
+class OrderDescription
+{
+    public function __construct(public string $columnName, public SortOrder $sortOrder) {}
 }
 
 class CompiledQuery
@@ -57,6 +74,7 @@ abstract class QueryCompiler
         $sqlOutput .= $this->buildJoinString($queryBuilder);
         $sqlOutput .= $this->buildWhereString($queryBuilder, $paramBindings, $parameterCounter);
         $sqlOutput .= $this->buildGroupByString($queryBuilder);
+        $sqlOutput .= $this->buildOrderByString($queryBuilder);
         $sqlOutput .= $this->buildOffsetLimitString($queryBuilder);
 
         return new CompiledQuery($sqlOutput, $paramBindings);
@@ -90,7 +108,7 @@ abstract class QueryCompiler
         return $sqlOutput;
     }
 
-    protected function resolveSqlExpression(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject|Coalesce|JsonArray $expression)
+    protected function resolveSqlExpression(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject|DistinctJsonBuildObject|Coalesce|JsonArray $expression)
     {
         $sqlOutput = "";
 
@@ -104,6 +122,7 @@ abstract class QueryCompiler
             $sqlOutput .= $this->resolveJsonAgg($expression);
         } else if ($expression instanceof JsonBuildObject) {
             $sqlOutput .= $this->resolveJsonBuildObject($expression);
+        } else if ($expression instanceof DistinctJsonBuildObject) {
         } else if ($expression instanceof Coalesce) {
             $sqlOutput .= "COALESCE(";
 
@@ -332,6 +351,29 @@ abstract class QueryCompiler
             . implode(', ', $groupBys);
     }
 
+    protected function buildOrderByString(QueryBuilder $queryBuilder): string
+    {
+        $orderBys = $queryBuilder->getOrderBys();
+
+        if (count($orderBys) === 0) {
+            return '';
+        }
+
+        $output = " ORDER BY ";
+
+        $first = true;
+        foreach ($orderBys as $orderBy) {
+            $sortString = sortOrderToString($orderBy->sortOrder);
+            $output .= "{$orderBy->columnName} {$sortString}";
+
+            if (!$first) {
+                $output .= ", ";
+            }
+        }
+
+        return $output;
+    }
+
     protected function resolveColumnName(ColumnName $column): string
     {
         $sqlOutput = $column->columnName;
@@ -360,6 +402,7 @@ abstract class QueryCompiler
     }
 
     abstract protected function resolveJsonBuildObject(JsonBuildObject $jsonBuildObject): string;
+    abstract protected function resolveDistinctJsonBuildObject(DistinctJsonBuildObject $jsonBuildObject): string;
     abstract protected function resolveJsonAgg(JsonAgg $jsonAgg): string;
     abstract protected function resolveJsonArray(JsonArray $jsonArray): string;
 }
@@ -384,9 +427,14 @@ class JsonBuildObject
     public function __construct(public readonly array $columns) {}
 }
 
+class DistinctJsonBuildObject
+{
+    public function __construct(public readonly array $columns) {}
+}
+
 class JsonAgg
 {
-    public function __construct(public readonly string|JsonBuildObject $expression, ?array $orderBy = null, SortOrder $sortOrder = SortOrder::ASCENDING, NullOrder $nullOrder = NullOrder::FIRST) {}
+    public function __construct(public readonly string|JsonBuildObject|DistinctJsonBuildObject $expression, ?array $orderBy = null, SortOrder $sortOrder = SortOrder::ASCENDING, NullOrder $nullOrder = NullOrder::FIRST) {}
 }
 
 class JsonObject {}
@@ -407,6 +455,7 @@ class QueryBuilder
     private array $updates = [];
     private array $wheres = [];
     private array $groupBys = [];
+    private array $orderBys = [];
     private array $joins = [];
     private ?int $offset = null;
     private ?int $limit = null;
@@ -418,7 +467,7 @@ class QueryBuilder
         return new QueryBuilder($table, $alias);
     }
 
-    public function select(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject|Coalesce ...$columns): self
+    public function select(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject|DistinctJsonBuildObject|Coalesce ...$columns): self
     {
         $this->queryType = QueryType::SELECT;
 
@@ -560,6 +609,15 @@ class QueryBuilder
         return $this;
     }
 
+    public function orderBy(OrderDescription ...$orderBy): self
+    {
+        foreach ($orderBy as $order) {
+            $this->orderBys[] = $order;
+        }
+
+        return $this;
+    }
+
     private function recordJoin(string $joinType, string $table, string $column1, string $column2, ?string $alias): self
     {
         $join = [
@@ -632,6 +690,11 @@ class QueryBuilder
     public function getGroupBys(): array
     {
         return $this->groupBys;
+    }
+
+    public function getOrderBys(): array
+    {
+        return $this->orderBys;
     }
 
     public function getJoins(): array

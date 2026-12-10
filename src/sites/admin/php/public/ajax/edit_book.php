@@ -12,6 +12,7 @@ $id = $parameters['id'] ?? 0;
 
 $response = API::get("/books/{$id}");
 $genres = API::get("/genres");
+$authors = API::get('/authors');
 
 ?>
 
@@ -24,6 +25,7 @@ $genres = API::get("/genres");
     $data = $response->getData();
     $imagePath = getAssetUrl($data['image_path']);
     $currentGenres = json_decode($data['genres'], true);
+    $currentAuthors = json_decode($data['authors'], true);
 
     $currentGenreItems = array_map(
         fn($genre) => [
@@ -39,6 +41,22 @@ $genres = API::get("/genres");
             'name' => $genre['name']
         ],
         $genres->getData()
+    );
+
+    $currentAuthorItems = array_map(
+        fn($author) => [
+            'id' => $author['author_id'],
+            'name' => $author['name']
+        ],
+        $currentAuthors
+    );
+
+    $availableAuthorItems = array_map(
+        fn($author) => [
+            'id' => $author['author_id'],
+            'name' => $author['name']
+        ],
+        $authors->getData()
     );
     ?>
 
@@ -68,6 +86,16 @@ $genres = API::get("/genres");
                 min="0"
                 step="any"
                 value="<?= htmlspecialchars($data['price']) ?>">
+
+            <?= ui::multiSelect(
+                $currentAuthorItems,
+                $availableAuthorItems,
+                'authors[]',
+                'Selected authors',
+                'Add an author',
+                'Choose an author...',
+                'No authors selected yet.'
+            ); ?>
 
             <?= ui::multiSelect(
                 $currentGenreItems,

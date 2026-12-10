@@ -63,21 +63,23 @@ class BookController
                     ]
                 ),
             )
-            ->leftJoin('bookstore.book_genres', 'b.book_id ', 'bg.book_id', 'bg')
-            ->leftJoin('bookstore.book_authors', 'b.book_id ', 'ba.book_id', 'ba')
-            ->innerJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
+            ->leftJoin('bookstore.book_genres', 'b.book_id', 'bg.book_id', 'bg')
+            ->leftJoin('bookstore.book_authors', 'b.book_id', 'ba.book_id', 'ba')
+            ->leftJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
             ->leftJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
             ->whereILike('b.title', new Constant("%{$title}%"))
             ->whereILike('a.name', new Constant("%{$author}%"))
             ->groupBy([
                 'b.book_id',
                 'b.title',
-                'a.name',
                 'b.book_description',
                 'b.price',
                 'b.stock_count',
                 'b.image_path'
-            ]);
+            ])
+            ->orderBy(
+                new OrderDescription('b.book_id', SortOrder::ASCENDING)
+            );
 
         if (count($genres) > 0) {
             $query->whereExists(
@@ -114,52 +116,49 @@ class BookController
             ->select(
                 new ColumnName('b.book_id'),
                 new ColumnName('b.title'),
-                new ColumnName("COALESCE(
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'author_id', a.author_id,
-                                'name', a.name
-                            )
-                            ORDER BY a.name
-                        )
-                        FROM bookstore.book_authors ba
-                        INNER JOIN bookstore.authors a
-                            ON ba.author_id = a.author_id
-                        WHERE ba.book_id = b.book_id
-                    ),
-                    '[]'::json
-                ) AS authors"),
+                new Coalesce(
+                    'authors',
+                    [
+                        new JsonAgg(
+                            new DistinctJsonBuildObject(
+                                [
+                                    'author_id' => 'a.author_id',
+                                    'name' => 'a.name'
+                                ]
+                            ),
+                            ['a.name'],
+                        ),
+                        new JsonArray()
+                    ]
+                ),
                 new ColumnName('b.book_description'),
                 new ColumnName('b.price'),
                 new ColumnName('b.stock_count'),
                 new ColumnName('b.image_path'),
-                new ColumnName("COALESCE(
-                    (
-                        SELECT json_agg(
-                            json_build_object(
-                                'genre_id', g.genre_id,
-                                'name', g.name
-                            )
-                            ORDER BY g.name
-                        )
-                        FROM bookstore.book_genres bg
-                        INNER JOIN bookstore.genres g
-                            ON bg.genre_id = g.genre_id
-                        WHERE bg.book_id = b.book_id
-                    ),
-                    '[]'::json
-                ) AS genres")
+                new Coalesce(
+                    'genres',
+                    [
+                        new JsonAgg(
+                            new DistinctJsonBuildObject(
+                                [
+                                    'genre_id' => 'g.genre_id',
+                                    'name' => 'g.name'
+                                ]
+                            ),
+                            ['g.name']
+                        ),
+                        new JsonArray()
+                    ]
+                ),
             )
-            ->leftJoin('bookstore.book_genres', 'b.book_id ', 'bg.book_id', 'bg')
-            ->leftJoin('bookstore.book_authors', 'b.book_id ', 'ba.book_id', 'ba')
-            ->innerJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
-            ->leftJoin('bookstore.genres', 'bg.genre_id ', 'g.genre_id', 'g')
+            ->leftJoin('bookstore.book_genres', 'b.book_id', 'bg.book_id', 'bg')
+            ->leftJoin('bookstore.book_authors', 'b.book_id', 'ba.book_id', 'ba')
+            ->leftJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
+            ->leftJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
             ->whereEqual('b.book_id', new Constant($id))
             ->groupBy([
                 'b.book_id',
                 'b.title',
-                'a.name',
                 'b.book_description',
                 'b.price',
                 'b.stock_count',
@@ -202,26 +201,54 @@ class BookController
                 $query
             );
 
-            $deleteQuery = QueryBuilder::table("bookstore.book_genres")
-                ->delete()
-                ->whereEqual('book_id', new Constant($data['book_id']));
-
-            $this->db->execute(
-                new PostgresCompiler(),
-                $deleteQuery
-            );
-
-            foreach ($data['genres'] ?? [] as $genre) {
-                $insertGenreQuery = QueryBuilder::table("bookstore.book_genres")
-                    ->insert([
-                        'book_id' => $data['book_id'],
-                        'genre_id' => $genre
-                    ]);
+            //genres
+            {
+                $deleteQuery = QueryBuilder::table("bookstore.book_genres")
+                    ->delete()
+                    ->whereEqual('book_id', new Constant($data['book_id']));
 
                 $this->db->execute(
                     new PostgresCompiler(),
-                    $insertGenreQuery
+                    $deleteQuery
                 );
+
+                foreach ($data['genres'] ?? [] as $genre) {
+                    $insertGenreQuery = QueryBuilder::table("bookstore.book_genres")
+                        ->insert([
+                            'book_id' => $data['book_id'],
+                            'genre_id' => $genre
+                        ]);
+
+                    $this->db->execute(
+                        new PostgresCompiler(),
+                        $insertGenreQuery
+                    );
+                }
+            }
+
+            //authors
+            {
+                $deleteQuery = QueryBuilder::table("bookstore.book_authors")
+                    ->delete()
+                    ->whereEqual('book_id', new Constant($data['book_id']));
+
+                $this->db->execute(
+                    new PostgresCompiler(),
+                    $deleteQuery
+                );
+
+                foreach ($data['authors'] ?? [] as $author) {
+                    $insertAuthorQuery = QueryBuilder::table("bookstore.book_authors")
+                        ->insert([
+                            'book_id' => $data['book_id'],
+                            'author_id' => $author
+                        ]);
+
+                    $this->db->execute(
+                        new PostgresCompiler(),
+                        $insertAuthorQuery
+                    );
+                }
             }
 
             REST::response(200, []);
