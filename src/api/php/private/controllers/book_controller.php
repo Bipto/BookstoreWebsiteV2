@@ -24,6 +24,20 @@ class BookController
             $genres = [$genres];
         }
 
+        $whereGroup = new WhereGroup(new WhereILike('b.title', new Constant("%{$title}%")))
+            ->and(new WhereILike('a.name', new Constant("%{$author}%")));
+
+        if (count($genres) > 0) {
+            $whereGroup->and(
+                new WhereExists(
+                    QueryBuilder::table('bookstore.book_genres', 'bg2')
+                        ->select(new Constant(1))
+                        ->where(new WhereGroup(new WhereEqual('bg2.book_id', new ColumnName('b.book_id')))
+                            ->or(new WhereIn('bg2.genre_id', $genres)))
+                )
+            );
+        }
+
         $query = QueryBuilder::table('bookstore.books', 'b')
             ->select(
                 new ColumnName("b.book_id"),
@@ -67,8 +81,7 @@ class BookController
             ->leftJoin('bookstore.book_authors', 'b.book_id', 'ba.book_id', 'ba')
             ->leftJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
             ->leftJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
-            ->whereILike('b.title', new Constant("%{$title}%"))
-            ->whereILike('a.name', new Constant("%{$author}%"))
+            ->where($whereGroup)
             ->groupBy([
                 'b.book_id',
                 'b.title',
@@ -80,15 +93,6 @@ class BookController
             ->orderBy(
                 new OrderDescription('b.book_id', SortOrder::ASCENDING)
             );
-
-        if (count($genres) > 0) {
-            $query->whereExists(
-                QueryBuilder::table('bookstore.book_genres', 'bg2')
-                    ->select(new Constant(1))
-                    ->whereEqual('bg2.book_id', new ColumnName('b.book_id'))
-                    ->whereIn('bg2.genre_id', $genres)
-            );
-        }
 
         if ($limit !== null) {
             $query->limit($limit);
@@ -155,7 +159,7 @@ class BookController
             ->leftJoin('bookstore.book_authors', 'b.book_id', 'ba.book_id', 'ba')
             ->leftJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
             ->leftJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
-            ->whereEqual('b.book_id', new Constant($id))
+            ->where(new WhereGroup(new WhereEqual('b.book_id', new Constant($id))))
             ->groupBy([
                 'b.book_id',
                 'b.title',
@@ -193,7 +197,7 @@ class BookController
 
         $query = QueryBuilder::table('bookstore.books')
             ->update($updates)
-            ->whereEqual('book_id', new Constant($data['book_id']));
+            ->where(new WhereGroup(new WhereEqual('book_id', new Constant($data['book_id']))));
 
         try {
             $this->db->execute(
@@ -205,7 +209,7 @@ class BookController
             {
                 $deleteQuery = QueryBuilder::table("bookstore.book_genres")
                     ->delete()
-                    ->whereEqual('book_id', new Constant($data['book_id']));
+                    ->where(new WhereGroup(new WhereEqual('book_id', new Constant($data['book_id']))));
 
                 $this->db->execute(
                     new PostgresCompiler(),
@@ -230,7 +234,7 @@ class BookController
             {
                 $deleteQuery = QueryBuilder::table("bookstore.book_authors")
                     ->delete()
-                    ->whereEqual('book_id', new Constant($data['book_id']));
+                    ->where(new WhereGroup(new WhereEqual('book_id', new Constant($data['book_id']))));
 
                 $this->db->execute(
                     new PostgresCompiler(),

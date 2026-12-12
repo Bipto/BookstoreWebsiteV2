@@ -91,7 +91,7 @@ abstract class QueryCompiler
             for ($index = 0; $index < $selectCount; $index++) {
                 $select = $selects[$index];
 
-                $sqlOutput .= $this->resolveSqlExpression($select);
+                $sqlOutput .= $this->resolveSqlExpression($select, $params, $parameterCounter);
 
                 if ($selectCount > 1 && $index < $selectCount - 1) {
                     $sqlOutput .= ', ';
@@ -108,16 +108,16 @@ abstract class QueryCompiler
         return $sqlOutput;
     }
 
-    protected function resolveSqlExpression(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject|DistinctJsonBuildObject|Coalesce|JsonArray $expression)
+    protected function resolveSqlExpression(SqlSelector $expression, array &$params, int &$parameterCounter)
     {
         $sqlOutput = "";
 
-        if ($expression instanceof ColumnName) {
+        if ($expression instanceof Constant) {
+            $sqlOutput .= $this->resolveConstant($expression, $params, $parameterCounter);
+        } else if ($expression instanceof ColumnName) {
             $sqlOutput .= $this->resolveColumnName($expression);
         } else if ($expression instanceof ColumnCount) {
             $sqlOutput .= $this->resolveColumnCount($expression);
-        } else if ($expression instanceof Constant) {
-            $sqlOutput .= $this->resolveConstant($expression);
         } else if ($expression instanceof JsonAgg) {
             $sqlOutput .= $this->resolveJsonAgg($expression);
         } else if ($expression instanceof JsonBuildObject) {
@@ -129,7 +129,7 @@ abstract class QueryCompiler
             for ($i = 0; $i < count($expression->values); $i++) {
                 $value = $expression->values[$i];
 
-                $sqlOutput .= $this->resolveSqlExpression($value);
+                $sqlOutput .= $this->resolveSqlExpression($value, $params, $parameterCounter);
 
                 if ($i < count($expression->values) - 1) {
                     $sqlOutput .= ", ";
@@ -230,69 +230,38 @@ abstract class QueryCompiler
     {
         $sqlOutput = '';
 
-        $wheres = $queryBuilder->getWheres();
-        $whereCount = count($wheres);
+        $whereGroups = $queryBuilder->getWheres();
 
-        if ($whereCount > 0) {
+        if (count($whereGroups) > 0) {
             $sqlOutput .= ' WHERE ';
-            $whereIndex = 0;
 
-            foreach ($wheres as $where) {
-                switch ($where['type']) {
-                    case 'column': {
-                            $value = $where['value'];
-                            if ($value instanceof Constant) {
-                                $generatedParamName = $this->createBindingParameterName($parameterCounter);
-                                $sqlOutput .= "{$where['key']} {$where['operator']} {$generatedParamName}";
-                                $params[$generatedParamName] = $value->value;
-                            } else if ($value instanceof ColumnName) {
-                                $sqlOutput .= "{$where['key']} {$where['operator']} {$value->columnName}";
-                            } else {
-                                throw new Exception("Invalid where clause");
-                            }
+            foreach ($whereGroups as $whereGroup) {
+                $wheres = $whereGroup->getWheres();
+                $whereCount = count($wheres);
 
-                            if ($whereIndex++ !== $whereCount - 1) {
-                                $sqlOutput .= " {$where['join']} ";
-                            }
+                for ($whereIndex = 0; $whereIndex < $whereCount; $whereIndex++) {
+                    $where = $wheres[$whereIndex];
+                    $expression =  $where['expression'];
 
-                            break;
-                        }
-                    case 'in': {
-                            $data = $where['values'];
-                            if (is_array($data)) {
-                                $placeholders = [];
-                                foreach ($data as $value) {
-                                    $generatedParamName = $this->createBindingParameterName($parameterCounter);
-                                    $params[$generatedParamName] = $value;
-                                    $placeholders[] = $generatedParamName;
-                                }
-                                $paramsArray = implode(', ', $placeholders);
-                                $sqlOutput .= "{$where['key']} IN ({$paramsArray})";
-                            } else if ($data instanceof ColumnName) {
-                                $sqlOutput .= "{$where['key']} IN {$value->columnName}";
-                            } else {
-                                throw new Exception("Invalid IN clause");
-                            }
+                    if ($expression instanceof WhereEqual) {
+                        $sqlOutput .= $this->resolveWhereEqual($expression, $params, $parameterCounter);
+                    } else if ($expression instanceof WhereLike) {
+                        $sqlOutput .= $this->resolveWhereLike($expression, $params, $parameterCounter);
+                    } else if ($expression instanceof WhereILike) {
+                        $sqlOutput .= $this->resolveWhereILike($expression, $params, $parameterCounter);
+                    } else if ($expression instanceof WhereIn) {
+                        $sqlOutput .= $this->resolveWhereIn($expression, $params, $parameterCounter);
+                    } else if ($expression instanceof WhereExists) {
+                        $sqlOutput .= $this->resolveWhereExists($expression, $params, $parameterCounter);
+                    } else {
+                        throw new Exception("Invalid where clause");
+                    }
 
-                            break;
-                        }
-                    case 'exists': {
-                            $query = $where['query'];
-                            $compiledQuery = $this->compileImpl($query, $parameterCounter);
-
-                            $sqlOutput .= "EXISTS ({$compiledQuery->getSQL()})";
-
-                            foreach ($compiledQuery->getBindings() as $key => $value) {
-                                $params[$key] = $value;
-                            }
-
-                            if ($whereIndex++ !== $whereCount - 1) {
-                                $sqlOutput .= " {$where['join']} ";
-                            }
-                            break;
-                        }
-                    default:
-                        throw new Exception('Invalid where clause');
+                    if ($whereIndex < $whereCount - 1) {
+                        $nextWhere = $wheres[$whereIndex + 1];
+                        $join =  $nextWhere['join'];
+                        $sqlOutput .= " {$join} ";
+                    }
                 }
             }
         }
@@ -396,54 +365,134 @@ abstract class QueryCompiler
         return $sqlOutput;
     }
 
-    protected function resolveConstant(Constant $constant): string
+    protected function resolveConstant(Constant $constant, array &$params, int &$parameterCounter): string
     {
-        return "{$constant->value}";
+        $generatedParamName = $this->createBindingParameterName($parameterCounter);
+        $params[$generatedParamName] = $constant->value;
+        return "{$generatedParamName}";
     }
 
     abstract protected function resolveJsonBuildObject(JsonBuildObject $jsonBuildObject): string;
     abstract protected function resolveDistinctJsonBuildObject(DistinctJsonBuildObject $jsonBuildObject): string;
     abstract protected function resolveJsonAgg(JsonAgg $jsonAgg): string;
     abstract protected function resolveJsonArray(JsonArray $jsonArray): string;
+
+    abstract protected function resolveWhereEqual(WhereEqual $where, array &$params, int &$parameterCounter): string;
+    abstract protected function resolveWhereLike(WhereLike $where, array &$params, int &$parameterCounter): string;
+    abstract protected function resolveWhereILike(WhereILike $where, array &$params, int &$parameterCounter): string;
+    abstract protected function resolveWhereIn(WhereIn $where, array &$params, int &$parameterCounter): string;
+    abstract protected function resolveWhereExists(WhereExists $where, array &$params, int &$parameterCounter): string;
 }
 
-class ColumnName
+class SqlSelector {}
+
+class ColumnName extends SqlSelector
 {
     public function __construct(public readonly string $columnName, public readonly ?string $alias = null) {}
 }
 
-class ColumnCount
+class ColumnCount extends SqlSelector
 {
     public function __construct(public readonly string $columnName, public readonly ?string $alias = null) {}
 }
 
-class Constant
+class Constant extends SqlSelector
 {
     public function __construct(public readonly mixed $value) {}
 }
 
-class JsonBuildObject
+class JsonBuildObject extends SqlSelector
 {
     public function __construct(public readonly array $columns) {}
 }
 
-class DistinctJsonBuildObject
+class DistinctJsonBuildObject extends SqlSelector
 {
     public function __construct(public readonly array $columns) {}
 }
 
-class JsonAgg
+class JsonAgg extends SqlSelector
 {
-    public function __construct(public readonly string|JsonBuildObject|DistinctJsonBuildObject $expression, ?array $orderBy = null, SortOrder $sortOrder = SortOrder::ASCENDING, NullOrder $nullOrder = NullOrder::FIRST) {}
+    public function __construct(
+        public readonly SqlSelector $expression,
+        public ?array $orderBy = null,
+        public SortOrder $sortOrder = SortOrder::ASCENDING,
+        public NullOrder $nullOrder = NullOrder::FIRST
+    ) {}
 }
 
-class JsonObject {}
+class JsonObject extends SqlSelector {}
 
-class JsonArray {}
+class JsonArray extends SqlSelector {}
 
-class Coalesce
+class Coalesce extends SqlSelector
 {
     public function __construct(public string $alias, public array $values) {}
+}
+
+class SqlWhereClause {}
+
+class WhereEqual extends SqlWhereClause
+{
+    public function __construct(public string $column, public SqlSelector $expression) {}
+}
+
+class WhereLike extends SqlWhereClause
+{
+    public function __construct(public string $columnName, public SqlSelector $expression) {}
+}
+
+class WhereILike extends SqlWhereClause
+{
+    public function __construct(public string $columnName, public SqlSelector $expression) {}
+}
+
+class WhereIn extends SqlWhereClause
+{
+    public function __construct(public string $columnName, public ColumnName|array $expression) {}
+}
+
+class WhereExists extends SqlWhereClause
+{
+    public function __construct(public QueryBuilder $query) {}
+}
+
+class WhereGroup
+{
+    private array $wheres;
+
+    public function __construct(
+        SqlWhereClause|WhereGroup $where
+    ) {
+        $this->addWhere($where, 'AND');
+    }
+
+    public function or(SqlWhereClause $where): self
+    {
+        $this->addWhere($where, 'OR');
+        return $this;
+    }
+
+    public function and(SqlWhereClause $where): self
+    {
+        $this->addWhere($where, 'AND');
+        return $this;
+    }
+
+    public function getWheres(): array
+    {
+        return $this->wheres;
+    }
+
+    private function addWhere(SqlWhereClause|WhereGroup $where, string $join): self
+    {
+        $this->wheres[] = [
+            'expression' => $where,
+            'join' => 'AND'
+        ];
+
+        return $this;
+    }
 }
 
 class QueryBuilder
@@ -467,7 +516,7 @@ class QueryBuilder
         return new QueryBuilder($table, $alias);
     }
 
-    public function select(ColumnName|ColumnCount|Constant|JsonAgg|JsonBuildObject|DistinctJsonBuildObject|Coalesce ...$columns): self
+    public function select(SqlSelector ...$columns): self
     {
         $this->queryType = QueryType::SELECT;
 
@@ -532,64 +581,11 @@ class QueryBuilder
         return $this;
     }
 
-    public function whereEqual(string $column, ColumnName|Constant $value): self
+    public function where(WhereGroup ...$wheres): self
     {
-        $this->wheres[] = [
-            'type' => 'column',
-            'key' => $column,
-            'value' => $value,
-            'join' => 'AND',
-            'operator' => '='
-        ];
-
-        return $this;
-    }
-
-    public function whereLike(string $column, ColumnName|Constant $value): self
-    {
-        $this->wheres[] = [
-            'type' => 'column',
-            'key' => $column,
-            'value' => $value,
-            'join' => 'AND',
-            'operator' => 'LIKE'
-        ];
-
-        return $this;
-    }
-
-    public function whereILike(string $column, ColumnName|Constant $value): self
-    {
-        $this->wheres[] = [
-            'type' => 'column',
-            'key' => $column,
-            'value' => $value,
-            'join' => 'AND',
-            'operator' => 'ILIKE'
-        ];
-
-        return $this;
-    }
-
-    public function whereIn(string $column, ColumnName|array $values): self
-    {
-        $this->wheres[] = [
-            'type' => 'in',
-            'key' => $column,
-            'values' => $values,
-            'join' => 'AND',
-        ];
-
-        return $this;
-    }
-
-    public function whereExists(QueryBuilder $query): self
-    {
-        $this->wheres[] = [
-            'type' => 'exists',
-            'query' => $query,
-            'join' => 'AND'
-        ];
+        foreach ($wheres as $where) {
+            $this->wheres[] = $where;
+        }
 
         return $this;
     }

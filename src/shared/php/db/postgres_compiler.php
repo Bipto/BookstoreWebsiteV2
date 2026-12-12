@@ -62,4 +62,65 @@ class PostgresCompiler extends QueryCompiler
     {
         return "'[]'::json";
     }
+
+    protected function resolveWhereEqual(
+        WhereEqual $where,
+        array &$params,
+        int &$parameterCounter
+    ): string {
+        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter);
+        return "{$where->column} = $sqlSelector";
+    }
+
+    protected function resolveWhereLike(
+        WhereLike $where,
+        array &$params,
+        int &$parameterCounter
+    ): string {
+        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter);
+        return "{$where->columnName} LIKE $sqlSelector";
+    }
+
+    protected function resolveWhereILike(
+        WhereILike $where,
+        array &$params,
+        int &$parameterCounter
+    ): string {
+        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter);
+        return "{$where->columnName} ILIKE $sqlSelector";
+    }
+
+    protected function resolveWhereIn(
+        WhereIn $where,
+        array &$params,
+        int &$parameterCounter
+    ): string {
+        if (is_array($where->expression)) {
+            $placeholders = [];
+            foreach ($where->expression as $value) {
+                $generatedParamName = $this->createBindingParameterName($parameterCounter);
+                $params[$generatedParamName] = $value;
+                $placeholders[] = $generatedParamName;
+            }
+            $paramsArray = implode(', ', $placeholders);
+            return "{$where->columnName} IN ({$paramsArray})";
+        }
+
+        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter);
+        return "{$where->columnName} IN ({$sqlSelector})";
+    }
+
+    protected function resolveWhereExists(
+        WhereExists $where,
+        array &$params,
+        int &$parameterCounter
+    ): string {
+        $compiledQuery = $this->compileImpl($where->query, $parameterCounter);
+
+
+        foreach ($compiledQuery->getBindings() as $key => $value) {
+            $params[$key] = $value;
+        }
+        return "EXISTS ({$compiledQuery->getSQL()})";
+    }
 }

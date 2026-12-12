@@ -7,7 +7,7 @@ require_once '/var/www/shared/api.php';
 require_once '/var/www/shared/utils/file_utils.php';
 
 //best-sellers
-$books = API::get("/books?limit=15");
+$books = API::get("/books?limit=15") ?? [];
 
 $bookCards = [];
 foreach ($books->getData() as $book) {
@@ -29,7 +29,7 @@ $bestSellersCarousel = new Carousel(
 echo $bestSellersCarousel->render();
 
 //authors
-$authors = API::get('/authors?limit=30');
+$authors = API::get('/authors?limit=30') ?? [];
 $authorCards = [];
 foreach ($authors->getData() as $author) {
     $authorCards[] = new AuthorCard(
@@ -48,7 +48,7 @@ $authorCarousel = new Carousel(
 echo $authorCarousel->render();
 
 //genres
-$genres = API::get('/genres?limit=15&active=true');
+$genres = API::get('/genres?limit=15&active=true') ?? [];
 $genreCards = [];
 foreach ($genres->getData() as $genre) {
     $genreId = "{$genre['genre_id']}";

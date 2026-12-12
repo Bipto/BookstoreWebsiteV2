@@ -19,7 +19,7 @@ class AuthorController
             );
 
         if ($id !== null) {
-            $query->whereEqual('a.author_id', new Constant($id));
+            $query->where(new WhereGroup(new WhereEqual('a.author_id', new Constant($id))));
         }
 
         if ($limit !== null) {
@@ -87,7 +87,7 @@ class AuthorController
 
         $query = QueryBuilder::table('bookstore.authors')
             ->update($updates)
-            ->whereEqual('author_id', new Constant($data['author_id']));
+            ->where(new WhereGroup(new WhereEqual('author_id', new Constant($data['author_id']))));
 
         try {
             $this->db->execute(

@@ -15,7 +15,7 @@ class AuthController
         try {
             $queryBuilder = QueryBuilder::table('bookstore.users')
                 ->select()
-                ->whereEqual('email', new Constant($data['email']));
+                ->where(new WhereGroup(new WhereEqual('email', new Constant($data['email']))));
 
             $results = $this->db->executeAndReturnOne(
                 new PostgresCompiler(),

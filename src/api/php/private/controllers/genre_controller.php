@@ -61,7 +61,7 @@ class GenreController
                 new ColumnName('name'),
                 new ColumnName('description')
             )
-            ->whereEqual('genre_id', new Constant($id));
+            ->where(new WhereGroup(new WhereEqual('genre_id', new Constant($id))));
 
         $results = $this->db->executeAndReturnOne(
             new PostgresCompiler(),

@@ -33,7 +33,7 @@ class CartController
             ->innerJoin('bookstore.users', 'u.user_id', 'ci.user_id', 'u')
             ->innerJoin('bookstore.book_authors', 'b.book_id', 'ba.book_id', 'ba')
             ->innerJoin('bookstore.authors', 'a.author_id', 'ba.author_id', 'a')
-            ->whereEqual('email', new Constant($email))
+            ->where(new WhereGroup(new WhereEqual('email', new Constant($email))))
             ->groupBy([
                 'ci.cart_item_id',
                 'b.title',
@@ -59,7 +59,7 @@ class CartController
 
         $query = QueryBuilder::table('bookstore.cart_items')
             ->delete()
-            ->whereEqual('cart_item_id', new Constant($id));
+            ->where(new WhereGroup(new WhereEqual('cart_item_id', new Constant($id))));
 
         try {
             $this->db->execute(
@@ -82,7 +82,7 @@ class CartController
 
         $selectQuery = QueryBuilder::table('bookstore.users')
             ->select(new ColumnName('user_id'))
-            ->whereEqual('email', new Constant($email));
+            ->where(new WhereGroup(new WhereEqual('email', new Constant($email))));
 
         try {
             $data = $this->db->executeAndReturnOne(
