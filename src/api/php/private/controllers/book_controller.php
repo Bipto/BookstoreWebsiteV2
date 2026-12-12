@@ -94,8 +94,6 @@ class BookController
                             ->where(
                                 new WhereGroup(
                                     new WhereEqual('ba.book_id', new ColumnName('b.book_id'))
-                                )->and(
-                                    new WhereILike('a.name', new Constant("%{$author}%"))
                                 )
                             ),
                         new JsonArray()
