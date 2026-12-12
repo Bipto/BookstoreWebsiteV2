@@ -91,7 +91,7 @@ abstract class QueryCompiler
             for ($index = 0; $index < $selectCount; $index++) {
                 $select = $selects[$index];
 
-                $sqlOutput .= $this->resolveSqlExpression($select, $params, $parameterCounter);
+                $sqlOutput .= $this->resolveSqlExpression($select, $params, $parameterCounter, false);
 
                 if ($selectCount > 1 && $index < $selectCount - 1) {
                     $sqlOutput .= ', ';
@@ -108,11 +108,23 @@ abstract class QueryCompiler
         return $sqlOutput;
     }
 
-    protected function resolveSqlExpression(SqlSelector $expression, array &$params, int &$parameterCounter)
+    protected function resolveSqlExpression(SqlSelector|QueryBuilder $expression, array &$params, int &$parameterCounter, bool $requiresBrackets)
     {
         $sqlOutput = "";
 
-        if ($expression instanceof Constant) {
+        if ($requiresBrackets) {
+            $sqlOutput .= "(";
+        }
+
+        if ($expression instanceof QueryBuilder) {
+            $compiledQuery = $this->compileImpl($expression, $parameterCounter);
+
+            foreach ($compiledQuery->getBindings() as $binding) {
+                $params[] = $binding;
+            }
+
+            $sqlOutput .= $compiledQuery->getSQL();
+        } else if ($expression instanceof Constant) {
             $sqlOutput .= $this->resolveConstant($expression, $params, $parameterCounter);
         } else if ($expression instanceof ColumnName) {
             $sqlOutput .= $this->resolveColumnName($expression);
@@ -129,7 +141,7 @@ abstract class QueryCompiler
             for ($i = 0; $i < count($expression->values); $i++) {
                 $value = $expression->values[$i];
 
-                $sqlOutput .= $this->resolveSqlExpression($value, $params, $parameterCounter);
+                $sqlOutput .= $this->resolveSqlExpression($value, $params, $parameterCounter, true);
 
                 if ($i < count($expression->values) - 1) {
                     $sqlOutput .= ", ";
@@ -141,6 +153,10 @@ abstract class QueryCompiler
             $sqlOutput .= $this->resolveJsonArray($expression);
         } else {
             throw new Exception("Failed to find a valid select type");
+        }
+
+        if ($requiresBrackets) {
+            $sqlOutput .= ")";
         }
 
         return $sqlOutput;

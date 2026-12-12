@@ -24,16 +24,47 @@ class BookController
             $genres = [$genres];
         }
 
-        $whereGroup = new WhereGroup(new WhereILike('b.title', new Constant("%{$title}%")))
-            ->and(new WhereILike('a.name', new Constant("%{$author}%")));
+        $searchFilterQuery = new WhereGroup(
+            new WhereILike('b.title', new Constant("%{$title}%"))
+        );
+
+        if (!empty($author)) {
+            $searchFilterQuery->and(
+                new WhereExists(
+                    QueryBuilder::table('bookstore.book_authors', 'ba2')
+                        ->select(new Constant(1))
+                        ->innerJoin(
+                            'bookstore.authors',
+                            'ba2.author_id',
+                            'a2.author_id',
+                            'a2'
+                        )
+                        ->where(
+                            new WhereGroup(
+                                new WhereEqual('ba2.book_id', new ColumnName('b.book_id'))
+                            )->and(
+                                new WhereILike(
+                                    'a2.name',
+                                    new Constant("%{$author}%")
+                                )
+                            )
+                        )
+                )
+            );
+        }
 
         if (count($genres) > 0) {
-            $whereGroup->and(
+            $searchFilterQuery->and(
                 new WhereExists(
                     QueryBuilder::table('bookstore.book_genres', 'bg2')
                         ->select(new Constant(1))
-                        ->where(new WhereGroup(new WhereEqual('bg2.book_id', new ColumnName('b.book_id')))
-                            ->or(new WhereIn('bg2.genre_id', $genres)))
+                        ->where(
+                            new WhereGroup(
+                                new WhereEqual('bg2.book_id', new ColumnName('b.book_id'))
+                            )->and(
+                                new WhereIn('bg2.genre_id', $genres)
+                            )
+                        )
                 )
             );
         }
@@ -45,15 +76,28 @@ class BookController
                 new Coalesce(
                     'authors',
                     [
-                        new JsonAgg(
-                            new JsonBuildObject(
-                                [
-                                    'author_id' => 'a.author_id',
-                                    'name' => 'a.name'
-                                ]
+                        QueryBuilder::table('bookstore.book_authors', 'ba')
+                            ->select(
+                                new JsonAgg(
+                                    new JsonBuildObject([
+                                        'author_id' => 'a.author_id',
+                                        'name' => 'a.name'
+                                    ])
+                                )
+                            )
+                            ->innerJoin(
+                                'bookstore.authors',
+                                'ba.author_id',
+                                'a.author_id',
+                                'a'
+                            )
+                            ->where(
+                                new WhereGroup(
+                                    new WhereEqual('ba.book_id', new ColumnName('b.book_id'))
+                                )->and(
+                                    new WhereILike('a.name', new Constant("%{$author}%"))
+                                )
                             ),
-                            ['a.name'],
-                        ),
                         new JsonArray()
                     ]
                 ),
@@ -64,32 +108,24 @@ class BookController
                 new Coalesce(
                     'genres',
                     [
-                        new JsonAgg(
-                            new JsonBuildObject(
-                                [
-                                    'genre_id' => 'g.genre_id',
-                                    'name' => 'g.name'
-                                ]
+                        QueryBuilder::table('bookstore.book_genres', 'bg')
+                            ->select(
+                                new JsonAgg(
+                                    new JsonBuildObject([
+                                        'genre_id' => 'g.genre_id',
+                                        'name' => 'g.name'
+                                    ])
+                                )
+                            )
+                            ->innerJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
+                            ->where(
+                                new WhereGroup(new WhereEqual('bg.book_id', new ColumnName('b.book_id')))
                             ),
-                            ['g.name']
-                        ),
                         new JsonArray()
                     ]
                 ),
             )
-            ->leftJoin('bookstore.book_genres', 'b.book_id', 'bg.book_id', 'bg')
-            ->leftJoin('bookstore.book_authors', 'b.book_id', 'ba.book_id', 'ba')
-            ->leftJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
-            ->leftJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
-            ->where($whereGroup)
-            ->groupBy([
-                'b.book_id',
-                'b.title',
-                'b.book_description',
-                'b.price',
-                'b.stock_count',
-                'b.image_path'
-            ])
+            ->where($searchFilterQuery)
             ->orderBy(
                 new OrderDescription('b.book_id', SortOrder::ASCENDING)
             );
@@ -123,15 +159,26 @@ class BookController
                 new Coalesce(
                     'authors',
                     [
-                        new JsonAgg(
-                            new DistinctJsonBuildObject(
-                                [
-                                    'author_id' => 'a.author_id',
-                                    'name' => 'a.name'
-                                ]
+                        QueryBuilder::table('bookstore.book_authors', 'ba')
+                            ->select(
+                                new JsonAgg(
+                                    new JsonBuildObject([
+                                        'author_id' => 'a.author_id',
+                                        'name' => 'a.name'
+                                    ])
+                                )
+                            )
+                            ->innerJoin(
+                                'bookstore.authors',
+                                'ba.author_id',
+                                'a.author_id',
+                                'a'
+                            )
+                            ->where(
+                                new WhereGroup(
+                                    new WhereEqual('ba.book_id', new ColumnName('b.book_id'))
+                                )
                             ),
-                            ['a.name'],
-                        ),
                         new JsonArray()
                     ]
                 ),
@@ -142,32 +189,24 @@ class BookController
                 new Coalesce(
                     'genres',
                     [
-                        new JsonAgg(
-                            new DistinctJsonBuildObject(
-                                [
-                                    'genre_id' => 'g.genre_id',
-                                    'name' => 'g.name'
-                                ]
+                        QueryBuilder::table('bookstore.book_genres', 'bg')
+                            ->select(
+                                new JsonAgg(
+                                    new JsonBuildObject([
+                                        'genre_id' => 'g.genre_id',
+                                        'name' => 'g.name'
+                                    ])
+                                )
+                            )
+                            ->innerJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
+                            ->where(
+                                new WhereGroup(new WhereEqual('bg.book_id', new ColumnName('b.book_id')))
                             ),
-                            ['g.name']
-                        ),
                         new JsonArray()
                     ]
                 ),
             )
-            ->leftJoin('bookstore.book_genres', 'b.book_id', 'bg.book_id', 'bg')
-            ->leftJoin('bookstore.book_authors', 'b.book_id', 'ba.book_id', 'ba')
-            ->leftJoin('bookstore.authors', 'ba.author_id', 'a.author_id', 'a')
-            ->leftJoin('bookstore.genres', 'bg.genre_id', 'g.genre_id', 'g')
-            ->where(new WhereGroup(new WhereEqual('b.book_id', new Constant($id))))
-            ->groupBy([
-                'b.book_id',
-                'b.title',
-                'b.book_description',
-                'b.price',
-                'b.stock_count',
-                'b.image_path'
-            ]);
+            ->where(new WhereGroup(new WhereEqual('b.book_id', new Constant($id))));
 
         try {
             $result = $this->db->executeAndReturnOne(

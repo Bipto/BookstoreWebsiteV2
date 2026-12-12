@@ -68,7 +68,7 @@ class PostgresCompiler extends QueryCompiler
         array &$params,
         int &$parameterCounter
     ): string {
-        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter);
+        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter, false);
         return "{$where->column} = $sqlSelector";
     }
 
@@ -77,7 +77,7 @@ class PostgresCompiler extends QueryCompiler
         array &$params,
         int &$parameterCounter
     ): string {
-        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter);
+        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter, false);
         return "{$where->columnName} LIKE $sqlSelector";
     }
 
@@ -86,7 +86,7 @@ class PostgresCompiler extends QueryCompiler
         array &$params,
         int &$parameterCounter
     ): string {
-        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter);
+        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter, false);
         return "{$where->columnName} ILIKE $sqlSelector";
     }
 
@@ -106,7 +106,7 @@ class PostgresCompiler extends QueryCompiler
             return "{$where->columnName} IN ({$paramsArray})";
         }
 
-        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter);
+        $sqlSelector = $this->resolveSqlExpression($where->expression, $params, $parameterCounter, false);
         return "{$where->columnName} IN ({$sqlSelector})";
     }
 
