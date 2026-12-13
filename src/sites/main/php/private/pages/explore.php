@@ -34,7 +34,7 @@ $genreCount = count($data);
             id="book-filter-content"
             x-show="open"
 
-            hx-get="/ajax/books/view_book_grid.php"
+            hx-get="/explore/book-grid"
             hx-trigger="
                 input changed delay:300ms from:#book-search,
                 input changed delay:300ms from:#author-search,
@@ -95,7 +95,7 @@ $genreCount = count($data);
 
     </aside>
 
-    <?= AJAX::call('/ajax/books/view_book_grid.php', 'page-content'); ?>
+    <?= AJAX::call('/explore/book-grid', 'page-content'); ?>
 
 </div>
 

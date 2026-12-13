@@ -8,8 +8,16 @@ session_start();
 $router = new Router();
 
 $router->get('/', function () {
-    echo AJAX::call("/ajax/main.php", 'page-content');
+    echo AJAX::call("/home-page", 'page-content');
 }, true);
+
+//sections
+$router->get('/home-page', '/var/www/sites/main/private/pages/main.php', false);
+$router->get('/explore/book-grid', '/var/www/sites/main/private/pages/sections/view_book_grid.php', false);
+$router->get('/book/book-info', '/var/www/sites/main/private/pages/sections/view_book_info.php', false);
+$router->get('/book/book-modal', '/var/www/sites/main/private/pages/sections/view_book_modal.php', false);
+$router->get('/author/author-info', '/var/www/sites/main/private/pages/sections/view_author.php', false);
+$router->get('/genre/genre-info', '/var/www/sites/main/private/pages/sections/view_genre.php', false);
 
 $router->get('/explore', '/var/www/sites/main/private/pages/explore.php', true);
 $router->get('/categories', '/var/www/sites/main/private/pages/categories.php', true);
@@ -17,15 +25,15 @@ $router->get('/about', '/var/www/sites/main/private/pages/about.php', true);
 $router->get('/contact', '/var/www/sites/main/private/pages/contact.php', true);
 
 $router->get('/book/{book_id}', function ($id) {
-    echo AJAX::call("/ajax/books/view_book.php?id={$id}", 'page-content');
+    echo AJAX::call("/book/book-info?id={$id}", 'page-content');
 }, true);
 
 $router->get('/author/{author_id}', function ($id) {
-    echo AJAX::call("/ajax/authors/view_author.php?id={$id}", 'page-content');
+    echo AJAX::call("/author/author-info?id={$id}", 'page-content');
 }, true);
 
 $router->get('/genre/{genre_id}', function ($id) {
-    echo AJAX::call("/ajax/genres/view_genre.php?id={$id}", 'page-content');
+    echo AJAX::call("/genre/genre-info?id={$id}", 'page-content');
 }, true);
 
 $router->get('/login', '/var/www/sites/main/private/pages/login.php', true);
@@ -33,8 +41,12 @@ $router->get('/create_account', '/var/www/sites/main/private/pages/create_accoun
 $router->get('/logout', '/var/www/sites/main/private/utils/handle_logout.php', true);
 $router->get('/checkout', '/var/www/sites/main/private/pages/checkout.php', true);
 
+$router->get('/cart', '/var/www/sites/main/private/pages/sections/view_cart.php', false);
+
 $router->post('/login', '/var/www/sites/main/private/utils/handle_login.php', false);
 $router->post('/create_account', '/var/www/sites/main/private/utils/handle_registration.php', false);
+$router->post('/cart', '/var/www/sites/main/private/scripts/add_book_to_cart.php', false);
+$router->delete('/cart', '/var/www/sites/main/private/scripts/remove_item_from_cart.php', false);
 
 ?>
 

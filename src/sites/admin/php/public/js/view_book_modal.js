@@ -12,8 +12,8 @@ document.addEventListener('click', async (event) => {
   const modal = new Modal('book-modal');
 
   try {
-    const response = await fetch(
-        `/ajax/books/view_book_modal.php?id=${encodeURIComponent(bookId)}`);
+    const response =
+        await fetch(`/book/book-modal?id=${encodeURIComponent(bookId)}`);
 
     if (!response.ok) {
       throw new Error(`HTTP error: ${response.status}`);

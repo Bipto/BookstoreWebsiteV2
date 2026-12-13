@@ -2,7 +2,9 @@
 
 require_once '/var/www/shared/api.php';
 
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 
 $email = $_SESSION['email'];
 $bookId = $_GET['book_id'] ?? null;

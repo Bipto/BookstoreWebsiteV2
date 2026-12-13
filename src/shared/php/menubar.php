@@ -177,7 +177,7 @@ class Menubar
                 <div
                     id='cart-content'
                     x-show='cartOpen'
-                    hx-get='/ajax/cart/get_cart.php'
+                    hx-get='/cart'
                     hx-trigger='cart-refresh'
                     hx-target='this'
                     hx-swap='innerHTML'

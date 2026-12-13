@@ -1,7 +1,7 @@
 async function AddToCart(id) {
   try {
-    const url = '/ajax/cart/add_book_to_cart.php?book_id=' + id;
-    const response = await fetch(url, {method: 'GET'});
+    const url = '/cart?book_id=' + id;
+    const response = await fetch(url, {method: 'POST'});
 
     if (!response.ok) {
       throw new Error('Request failed');
@@ -18,15 +18,15 @@ async function RemoveFromCart(id, event) {
 
   try {
     // Remove the item from the cart
-    const removeResponse = await fetch(
-        `/ajax/cart/remove_item_from_cart.php?id=${encodeURIComponent(id)}`);
+    const removeResponse =
+        await fetch(`/cart?id=${encodeURIComponent(id)}`, {method: 'DELETE'});
 
     if (!removeResponse.ok) {
       throw new Error(`Failed to remove item: ${removeResponse.status}`);
     }
 
     // Fetch the updated cart HTML
-    const cartResponse = await fetch('/ajax/cart/get_cart.php');
+    const cartResponse = await fetch('/cart');
 
     if (!cartResponse.ok) {
       throw new Error(`Failed to refresh cart: ${cartResponse.status}`);
