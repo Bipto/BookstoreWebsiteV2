@@ -3,7 +3,7 @@ function openAuthorModal(id) {
 
   const modal = new Modal('modal');
   modal.openModalWithFetch(
-      '<h2>Edit Author</h2>', '/ajax/edit_author.php?id=' + id,
+      '<h2>Edit Author</h2>', '/author/edit?id=' + id,
       '<button class="btn btn-primary" type="submit" id="update-author-button" form="edit-author-form">Save</button>');
 }
 
@@ -20,8 +20,8 @@ document.addEventListener('submit', async function(e) {
   const message = document.getElementById('message');
 
   try {
-    const response = await fetch(
-        '/ajax/update_author.php', {method: 'POST', body: formData});
+    const response =
+        await fetch('/author/update', {method: 'POST', body: formData});
 
     if (!response.ok) {
       throw new Error('Server returned an error: ' + response.status);

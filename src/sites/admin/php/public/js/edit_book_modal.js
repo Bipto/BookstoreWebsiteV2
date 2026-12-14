@@ -1,7 +1,7 @@
 async function openBookModal(id) {
   const modal = new Modal('modal');
   await modal.openModalWithFetch(
-      '<h2>Edit Book</h2>', '/ajax/edit_book.php?id=' + id,
+      '<h2>Edit Book</h2>', '/book/edit?id=' + id,
       '<button class="btn btn-primary" type="submit" id="update-book-button" form="edit-book-form">Save</button>');
 }
 
@@ -19,7 +19,7 @@ document.addEventListener('submit', async function(e) {
 
   try {
     const response =
-        await fetch('/ajax/update_book.php', {method: 'POST', body: formData});
+        await fetch('/book/update', {method: 'POST', body: formData});
 
     if (!response.ok) {
       throw new Error('Server returned an error: ' + response.status);
