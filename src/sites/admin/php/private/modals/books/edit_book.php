@@ -3,6 +3,7 @@
 require_once '/var/www/shared/api.php';
 require_once '/var/www/shared/utils/file_utils.php';
 require_once '/var/www/shared/ui/ui.php';
+require_once '/var/www/sites/admin/private/forms/book_form.php';
 
 $queryString = $_SERVER['QUERY_STRING'];
 $parameters = [];
@@ -60,61 +61,17 @@ $authors = API::get('/authors');
     );
     ?>
 
-    <form
-        id="edit-book-form"
-        method="POST"
-        enctype="multipart/form-data">
+    <?= BookForm::build(
+        'edit-book-form',
+        $imagePath,
+        $id,
+        $data['title'] ?? '',
+        $data['price'] ?? 0,
+        $currentAuthorItems,
+        $availableAuthorItems,
+        $currentGenreItems,
+        $availableAuthorItems,
+        $data['book_description']
+    ); ?>
 
-        <div class="edit-modal-form">
-
-            <?= ui::imagePicker($imagePath, 'book-image-preview', 'image') ?>
-
-            <input type="hidden" name="book_id" value="<?= $id ?>">
-
-            <label for="title">Title:</label>
-            <input
-                type="text"
-                id="title"
-                name="title"
-                value="<?= htmlspecialchars($data['title']) ?>">
-
-            <label for="price">Price(£):</label>
-            <input
-                type="number"
-                id="price"
-                name="price"
-                min="0"
-                step="any"
-                value="<?= htmlspecialchars($data['price']) ?>">
-
-            <?= ui::multiSelect(
-                $currentAuthorItems,
-                $availableAuthorItems,
-                'authors[]',
-                'Selected authors',
-                'Add an author',
-                'Choose an author...',
-                'No authors selected yet.'
-            ); ?>
-
-            <?= ui::multiSelect(
-                $currentGenreItems,
-                $availableGenreItems,
-                'genres[]',
-                'Selected genres',
-                'Add a genre',
-                'Choose a genre...',
-                'No genres selected yet.'
-            ); ?>
-
-            <label for="description">Description:</label>
-            <textarea
-                id="description"
-                name="description"
-                rows="15"
-                style="width: 100%; resize: none;"><?= htmlspecialchars($data['book_description']) ?></textarea>
-
-        </div>
-
-    </form>
 <?php endif; ?>

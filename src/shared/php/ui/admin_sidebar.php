@@ -32,7 +32,7 @@ class BookstoreSidebar
                 "icon" => "fa-solid fa-book-open",
                 "children" => [
                     ["title" => "All Books", "link" => "/books"],
-                    ["title" => "Add Book", "link" => "/add-book"],
+                    ["title" => "Add Book", "link" => "/book/new"],
                     ["title" => "Stock Management", "link" => "/stock"]
                 ]
             ],
