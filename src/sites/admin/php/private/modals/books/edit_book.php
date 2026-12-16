@@ -71,7 +71,8 @@ $authors = API::get('/authors');
         $availableAuthorItems,
         $currentGenreItems,
         $availableAuthorItems,
-        $data['book_description']
+        $data['book_description'],
+        []
     ); ?>
 
 <?php endif; ?>
