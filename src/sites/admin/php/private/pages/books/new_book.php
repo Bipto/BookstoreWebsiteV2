@@ -66,8 +66,43 @@ $authors = API::get('/authors');
         $availableAuthorItems,
         $bookDescription,
         [
-            'Create'
-        ]
+            [
+                'text' => 'Create',
+                'id' => 'create-book-button'
+            ]
+        ],
+        'Create a new book'
     ); ?>
+
+    <script>
+        const btn = document.getElementById('create-book-button');
+        btn.addEventListener('click', async () => {
+            console.log("Button clicked!")
+
+            const form = document.getElementById('edit-book-form');
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            const formData = new FormData(form);
+
+            try {
+                const response = await fetch("/book/new", {
+                    method: "POST",
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error: ${response.status}`);
+                }
+
+                const result = await response.text();
+                alert("Book created");
+
+            } catch (error) {
+                alert("Failed to create book: " + error);
+            }
+        });
+    </script>
 
 <?php endif; ?>

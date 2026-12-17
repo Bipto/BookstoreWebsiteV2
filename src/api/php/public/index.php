@@ -50,6 +50,11 @@ try {
         [$bookController, 'getBooks'],
         false
     );
+    $router->post(
+        '/books',
+        [$bookController, 'insertBook'],
+        false
+    );
     $router->put(
         '/books',
         [$bookController, 'updateBook'],

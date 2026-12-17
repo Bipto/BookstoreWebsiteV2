@@ -29,6 +29,7 @@ $router->get('/books/table', '/var/www/sites/admin/private/pages/books/book_tabl
 $router->get('/book/edit', '/var/www/sites/admin/private/modals/books/edit_book.php', false);
 $router->post('/book/update', '/var/www/sites/admin/private/scripts/update_book.php', false);
 $router->get('/book/new', '/var/www/sites/admin/private/pages/books/new_book.php', true);
+$router->post('/book/new', '/var/www/sites/admin/private/scripts/insert_book.php', false);
 
 $router->get('/genres', function () {
     echo AJAX::call('/genres/table', 'page-content');

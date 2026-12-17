@@ -128,7 +128,6 @@ class BookService
 
     public static function insert(
         RelationalDatabase $db,
-        int $bookId,
         string $title,
         string $description,
         float $price,
@@ -138,36 +137,24 @@ class BookService
         array $genres
     ): void {
 
-        //update book
+        //insert book
         {
-            $updates = [];
+            $insertQuery = QueryBuilder::table('bookstore.books')
+                ->insert([
+                    'title' => $title,
+                    'book_description' => $description,
+                    'price' => $price,
+                    'stock_count' => $stockCount,
+                    'image_path' => $imagePath
+                ]);
 
-            if ($title)
-                $updates['title'] = $title;
-
-            if ($description)
-                $updates['book_description'] = $description;
-
-            if ($price)
-                $updates['price'] = $price;
-
-            if ($stockCount)
-                $updates['stock_count'] = $stockCount;
-
-            if ($imagePath)
-                $updates['image_path'] = $imagePath;
-
-            if (count($updates) > 0) {
-                $query = QueryBuilder::table('bookstore.books')
-                    ->update($updates)
-                    ->where(new WhereGroup(new WhereEqual('book_id', new Constant($bookId))));
-
-                $db->execute(
-                    new PostgresCompiler(),
-                    $query
-                );
-            }
+            $db->execute(
+                new PostgresCompiler(),
+                $insertQuery
+            );
         }
+
+        $bookId = $db->getPDO()->lastInsertId();
 
         if ($genres)
             BookService::updateGenres($db, $bookId, $genres);

@@ -49,14 +49,22 @@ class BookController
     {
         $data = json_decode(file_get_contents('php://input'), true);
 
-        $insertQuery = QueryBuilder::table('bookstore.books')
-            ->insert([
-                'title' => $data['title'] ?? 'Invalid',
-                'book_description' => $data['description'] ?? 'Invalid',
-                'price' => $data['price'],
-                'stock_count' => 0,
-                'image_path' => $data['image_path'] ?? ''
-            ]);
+        try {
+            BookService::insert(
+                $this->db,
+                $data['title'] ?? '',
+                $data['description'] ?? '',
+                $data['price'] ?? 0,
+                $data['stock_count'] ?? 0,
+                $data['image_path'] ?? '',
+                $data['authors'] ?? [],
+                $data['genres'] ?? []
+            );
+
+            REST::response(201, []);
+        } catch (Exception $e) {
+            REST::response(500, ['error' => $e->getMessage()]);
+        }
     }
 
     public function updateBook(): void

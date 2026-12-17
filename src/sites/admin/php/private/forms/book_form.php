@@ -15,7 +15,8 @@ class BookForm
         array $currentGenres,
         array $availableGenres,
         string $description,
-        ?array $buttons
+        ?array $buttons,
+        ?string $formTitle
     ): string {
         ob_start();
 ?>
@@ -26,6 +27,10 @@ class BookForm
             enctype="multipart/form-data">
 
             <div class="edit-modal-form">
+
+                <?php if ($formTitle): ?>
+                    <h3><?= $formTitle ?></h3>
+                <?php endif ?>
 
                 <?= ui::imagePicker($imagePath, 'book-image-preview', 'image') ?>
 
@@ -74,9 +79,15 @@ class BookForm
                     rows="15"
                     style="width: 100%; resize: none;"><?= htmlspecialchars($description) ?></textarea>
 
-                <?php foreach ($buttons as $button): ?>
-                    <button type="button" style="margin-top: 15px;"><?= $button ?></button>
-                <?php endforeach ?>
+
+                <?php if (count($buttons) > 0): ?>
+                    <div class="button-container" style="float: right; margin-top: 15px; margin-bottom: 15px">
+                        <?php foreach ($buttons as $button): ?>
+                            <button type="button" class="btn btn-primary" id="<?= $button['id'] ?>"><?= $button['text'] ?? 'Button' ?></button>
+                        <?php endforeach ?>
+                    </div>
+                <?php endif ?>
+
 
             </div>
 

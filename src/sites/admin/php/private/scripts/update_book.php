@@ -3,7 +3,6 @@
 require_once '/var/www/shared/rest_builder.php';
 require_once '/var/www/shared/api.php';
 require_once '/var/www/shared/utils/file_utils.php';
-require_once '/var/www/shared/utils/file_utils.php';
 
 try {
 
