@@ -14,39 +14,13 @@ class GenreController
         $parameters = [];
         parse_str($queryString, $parameters);
 
-        $active = $parameters['active'] ?? false;
-        $limit = isset($parameters['limit']) ? $parameters['limit'] : null;
-        $offset = isset($parameters['offset']) ? $parameters['offset'] : null;
-
-        $query = QueryBuilder::table('bookstore.genres', 'g')
-            ->select(
-                new ColumnName('g.genre_id'),
-                new ColumnName('g.name'),
-                new ColumnCount('bg.book_id', 'book_count')
-            )
-            ->groupBy([
-                'g.genre_id',
-                'g.name'
-            ]);
-
-        $active ?
-            $query->innerJoin('bookstore.book_genres', 'g.genre_id', 'bg.genre_id', 'bg') :
-            $query->leftJoin('bookstore.book_genres', 'g.genre_id', 'bg.genre_id', 'bg');
-
-        if ($limit !== null) {
-            $query->limit($limit);
-        }
-
-        if ($offset !== null) {
-            $query->offset($offset);
-        }
-
         try {
-            $data = $this->db->executeAndReturnAll(
-                new PostgresCompiler(),
-                $query
+            $data = GenreService::getAll(
+                $this->db,
+                $parameters['active'] ?? false,
+                $parameters['limit'] ?? null,
+                $parameters['offset'] ?? null
             );
-
             REST::response(200, $data);
         } catch (Exception $e) {
             REST::response(500, ['error' => 'An error occurred accessing the database']);
