@@ -66,7 +66,7 @@ class Table
             $action = $row['action'] ?? null;
 
             if ($action) {
-                $html .= "<tr onclick='{$row['action']}'>";
+                $html .= "<tr onclick='{$row['action']}' style='cursor: pointer;'>";
             } else {
                 $html .= "<tr>";
             }
