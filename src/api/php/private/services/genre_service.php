@@ -6,6 +6,20 @@ require_once '/var/www/shared/db/postgres_compiler.php';
 
 class GenreService
 {
+    public static function insert(RelationalDatabase $db, string $name, string $description): void
+    {
+        $insertQuery = QueryBuilder::table("bookstore.genres")
+            ->insert([
+                'name' => $name,
+                'description' => $description
+            ]);
+
+        $db->execute(
+            new PostgresCompiler(),
+            $insertQuery
+        );
+    }
+
     public static function update(RelationalDatabase $db, int $genreId, ?string $name, ?string $description): void
     {
         $updates = [];

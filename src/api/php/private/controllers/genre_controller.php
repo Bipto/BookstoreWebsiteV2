@@ -53,6 +53,23 @@ class GenreController
         }
     }
 
+    public function insertGenre(): void
+    {
+        $data = json_decode(file_get_contents('php://input'), true);
+
+        try {
+            GenreService::insert(
+                $this->db,
+                $data['name'] ?? null,
+                $data['description'] ?? null
+            );
+
+            REST::response(200, []);
+        } catch (Exception $e) {
+            REST::response(500, ['error' => $e->getMessage()]);
+        }
+    }
+
     public function updateGenre(): void
     {
         $data = json_decode(file_get_contents('php://input'), true);

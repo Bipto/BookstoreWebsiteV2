@@ -3,12 +3,13 @@
 class BookstoreSidebar
 {
     private array $menu;
-    private string $currentPage;
+    private string $currentPagePath;
 
     public function __construct()
     {
-        $this->currentPage = basename(
-            parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH)
+        $this->currentPagePath = parse_url(
+            $_SERVER['REQUEST_URI'],
+            PHP_URL_PATH
         );
 
         $this->menu = [
@@ -49,7 +50,7 @@ class BookstoreSidebar
                 "icon" => "fa-solid fa-tags",
                 "children" => [
                     ["title" => "All Genres", "link" => "/genres"],
-                    ["title" => "Add Genre", "link" => "/add-genre"]
+                    ["title" => "Add Genre", "link" => "/genre/new"]
                 ]
             ],
             [
@@ -86,8 +87,10 @@ class BookstoreSidebar
             '/'
         );
 
-        return $linkPath === $this->currentPage
-            || basename($linkPath) === $this->currentPage;
+        return $linkPath === trim(
+            $this->currentPagePath,
+            '/'
+        );
     }
 
     /**

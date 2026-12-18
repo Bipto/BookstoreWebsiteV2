@@ -39,6 +39,8 @@ $router->get('/genres', function () {
 $router->get('/genres/table', '/var/www/sites/admin/private/pages/genres/genre_table.php', false);
 $router->get('/genre/edit', '/var/www/sites/admin/private/modals/genres/edit_genre.php', false);
 $router->post('/genre/update', '/var/www/sites/admin/private/scripts/update_genre.php', false);
+$router->get('/genre/new', '/var/www/sites/admin/private/pages/genres/new_genre.php', true);
+$router->post('/genre/new', '/var/www/sites/admin/private/scripts/insert_genre.php', false);
 ?>
 <?php if ($router->isUI()): ?>
 

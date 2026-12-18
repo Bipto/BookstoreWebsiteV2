@@ -95,6 +95,11 @@ try {
         [$genreController, 'updateGenre'],
         false
     );
+    $router->post(
+        '/genres',
+        [$genreController, 'insertGenre'],
+        false
+    );
     $router->get(
         '/genres/{id}',
         fn($id) => $genreController->getGenreById((int)$id),
