@@ -14,7 +14,7 @@ class AuthController
     {
         $data = json_decode(file_get_contents('php://input'), true);
 
-        $loginStatus = AuthService::validateLogin($this->db, $data['email'], $data['passwrd']);
+        $loginStatus = AuthService::validateLogin($this->db, $data['email'], $data['password']);
 
         if ($loginStatus === LoginStatus::VALIDATED) {
             REST::response(200, []);
