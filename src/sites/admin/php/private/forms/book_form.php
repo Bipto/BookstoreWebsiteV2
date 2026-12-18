@@ -5,9 +5,8 @@ class BookForm
     private function __construct() {}
 
     public static function build(
-        string $formId,
         string $imagePath,
-        string $id,
+        ?string $id,
         string $title,
         float $price,
         array $currentAuthors,

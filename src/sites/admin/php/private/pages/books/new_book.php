@@ -5,8 +5,6 @@ require_once '/var/www/shared/utils/file_utils.php';
 require_once '/var/www/shared/ui/ui.php';
 require_once '/var/www/sites/admin/private/forms/book_form.php';
 
-$id = $parameters['id'] ?? 0;
-
 $genres = API::get("/genres");
 $authors = API::get('/authors');
 
@@ -55,9 +53,8 @@ $authors = API::get('/authors');
     ?>
 
     <?= BookForm::build(
-        'edit-book-form',
         $imagePath,
-        $id,
+        null,
         $data['title'] ?? '',
         $data['price'] ?? 0,
         $currentAuthorItems,

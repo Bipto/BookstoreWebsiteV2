@@ -62,7 +62,6 @@ $authors = API::get('/authors');
     ?>
 
     <?= BookForm::build(
-        'edit-book-form',
         $imagePath,
         $id,
         $data['title'] ?? '',

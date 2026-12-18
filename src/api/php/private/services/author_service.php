@@ -6,17 +6,14 @@ require_once '/var/www/shared/db/postgres_compiler.php';
 
 class AuthorService
 {
-    public static function insert(RelationalDatabase $db, string $email, string $firstName, string $lastName, string $password): void
+    public static function insert(RelationalDatabase $db, string $name, string $description, string $imagePath): void
     {
-        $query = QueryBuilder::table("bookstore.users")
-            ->insert(
-                [
-                    'email' => $email,
-                    'first_name' => $firstName,
-                    'last_name' => $lastName,
-                    'password' => $password
-                ]
-            );
+        $query = QueryBuilder::table('bookstore.authors')
+            ->insert([
+                'name' => $name,
+                'description' => $description,
+                'image_path' => $imagePath
+            ]);
 
         $db->execute(
             new PostgresCompiler(),

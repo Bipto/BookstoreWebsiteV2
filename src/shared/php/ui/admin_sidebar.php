@@ -41,7 +41,7 @@ class BookstoreSidebar
                 "icon" => "fa-solid fa-pen-nib",
                 "children" => [
                     ["title" => "All Authors", "link" => "/authors"],
-                    ["title" => "Add Author", "link" => "/add-author"]
+                    ["title" => "Add Author", "link" => "/author/new"]
                 ]
             ],
             [

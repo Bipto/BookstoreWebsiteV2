@@ -70,6 +70,11 @@ try {
         [$authorController, 'getAuthors'],
         false
     );
+    $router->post(
+        '/authors',
+        [$authorController, 'insertAuthor'],
+        false
+    );
     $router->get(
         '/authors/{id}',
         fn($id) => $authorController->getAuthorById((int)$id),

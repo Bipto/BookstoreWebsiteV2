@@ -21,6 +21,8 @@ $router->get('/authors', function () {
 $router->get('/authors/table', '/var/www/sites/admin/private/pages/authors/author_table.php', false);
 $router->get('/author/edit', '/var/www/sites/admin/private/modals/authors/edit_author.php', false);
 $router->post('/author/update', '/var/www/sites/admin/private/scripts/update_author.php', false);
+$router->get('/author/new', '/var/www/sites/admin/private/pages/authors/new_author.php', true);
+$router->post('/author/new', '/var/www/sites/admin/private/scripts/insert_author.php', false);
 
 $router->get('/books', function () {
     echo AJAX::call('/books/table', 'page-content');
