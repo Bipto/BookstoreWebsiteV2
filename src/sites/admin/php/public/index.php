@@ -37,6 +37,8 @@ $router->get('/genres', function () {
     echo AJAX::call('/genres/table', 'page-content');
 }, true);
 $router->get('/genres/table', '/var/www/sites/admin/private/pages/genres/genre_table.php', false);
+$router->get('/genre/edit', '/var/www/sites/admin/private/modals/genres/edit_genre.php', false);
+$router->post('/genre/update', '/var/www/sites/admin/private/scripts/update_genre.php', false);
 ?>
 <?php if ($router->isUI()): ?>
 
@@ -65,6 +67,7 @@ $router->get('/genres/table', '/var/www/sites/admin/private/pages/genres/genre_t
         <script defer src="/js/modal.js"></script>
         <script defer src="/js/edit_author_modal.js"></script>
         <script defer src="/js/edit_book_modal.js"></script>
+        <script defer src="/js/edit_genre_modal.js"></script>
     </head>
 
     <body>

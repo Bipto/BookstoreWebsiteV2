@@ -6,30 +6,28 @@ require_once '/var/www/shared/db/postgres_compiler.php';
 
 class GenreService
 {
-    public static function remove(RelationalDatabase $db, int $bookId): void
+    public static function update(RelationalDatabase $db, int $genreId, ?string $name, ?string $description): void
     {
-        $deleteQuery = QueryBuilder::table("bookstore.book_genres")
-            ->delete()
-            ->where(new WhereGroup(new WhereEqual('book_id', new Constant($bookId))));
+        $updates = [];
 
-        $db->execute(
-            new PostgresCompiler(),
-            $deleteQuery
-        );
-    }
+        if ($name) {
+            $updates['name'] = $name;
+        }
 
-    public static function insert(RelationalDatabase $db, int $bookId, int $genreId): void
-    {
-        $insertGenreQuery = QueryBuilder::table("bookstore.book_genres")
-            ->insert([
-                'book_id' => $bookId,
-                'genre_id' => $genreId
-            ]);
+        if ($description) {
+            $updates['description'] = $description;
+        }
 
-        $db->execute(
-            new PostgresCompiler(),
-            $insertGenreQuery
-        );
+        if (count($updates) > 0) {
+            $updateQuery = QueryBuilder::table("bookstore.genres")
+                ->update($updates)
+                ->where(new WhereGroup(new WhereEqual('genre_id', new Constant($genreId))));
+
+            $db->execute(
+                new PostgresCompiler(),
+                $updateQuery
+            );
+        }
     }
 
     public static function getAll(RelationalDatabase $db, bool $active, ?int $limit, ?int $offset): array
@@ -56,6 +54,8 @@ class GenreService
         if ($offset !== null) {
             $query->offset($offset);
         }
+
+        $query->orderBy(new OrderDescription('g.genre_id', SortOrder::ASCENDING));
 
         return $db->executeAndReturnAll(
             new PostgresCompiler(),

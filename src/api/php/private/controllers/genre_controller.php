@@ -52,4 +52,22 @@ class GenreController
             REST::response(500, ['error' => 'An error occurred accessing the database']);
         }
     }
+
+    public function updateGenre(): void
+    {
+        $data = json_decode(file_get_contents('php://input'), true);
+
+        try {
+            GenreService::update(
+                $this->db,
+                $data['genre_id'] ?? -1,
+                $data['name'] ?? null,
+                $data['description'] ?? null
+            );
+
+            REST::response(200, []);
+        } catch (Exception $e) {
+            REST::response(500, ['error' => $e->getMessage()]);
+        }
+    }
 }

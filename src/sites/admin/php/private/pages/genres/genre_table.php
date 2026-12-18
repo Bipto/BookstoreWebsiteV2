@@ -24,7 +24,7 @@ foreach ($response->getData() as $item) {
             'name' => $item['name'],
             'book_count' => $item['book_count']
         ],
-        'action' => ""
+        'action' => "openGenreModal({$genreId});"
     ];
 }
 

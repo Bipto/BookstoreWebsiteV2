@@ -90,6 +90,11 @@ try {
         [$genreController, 'getGenres'],
         false
     );
+    $router->put(
+        '/genres',
+        [$genreController, 'updateGenre'],
+        false
+    );
     $router->get(
         '/genres/{id}',
         fn($id) => $genreController->getGenreById((int)$id),
