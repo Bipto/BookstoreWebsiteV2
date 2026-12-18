@@ -86,6 +86,10 @@ class AuthorService
             $query->offset($offset);
         }
 
+        $query->orderBy(
+            new OrderDescription('a.author_id', SortOrder::ASCENDING)
+        );
+
         return $query;
     }
 }
