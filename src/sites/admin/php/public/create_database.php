@@ -1217,7 +1217,8 @@ try {
             email VARCHAR(150) NOT NULL,
             first_name VARCHAR(50) NOT NULL,
             last_name VARCHAR(50) NOT NULL,
-            password VARCHAR(150) NOT NULL
+            password VARCHAR(150) NOT NULL,
+            admin BOOLEAN NOT NULL
         )
     ");
     echo 'Created users table<br>';

@@ -6,7 +6,7 @@ require_once '/var/www/shared/db/postgres_compiler.php';
 
 class UserService
 {
-    public static function insert(RelationalDatabase $db, string $email, string $firstName, string $lastName, string $password): void
+    public static function insert(RelationalDatabase $db, string $email, string $firstName, string $lastName, string $password, bool $admin = false): void
     {
         $query = QueryBuilder::table("bookstore.users")
             ->insert(
@@ -14,7 +14,8 @@ class UserService
                     'email' => $email,
                     'first_name' => $firstName,
                     'last_name' => $lastName,
-                    'password' => $password
+                    'password' => $password,
+                    'admin' => $admin ? 1 : 0
                 ]
             );
 
