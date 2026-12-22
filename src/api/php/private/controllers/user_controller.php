@@ -32,4 +32,14 @@ class UserController
             REST::response(500, ['error' => $e->getMessage()]);
         }
     }
+
+    public function getUserById(int $id): void
+    {
+        try {
+            $data = UserService::getById($this->db, $id);
+            REST::response(200, $data);
+        } catch (Exception $e) {
+            REST::response(500, ['error' => $e->getMessage()]);
+        }
+    }
 }

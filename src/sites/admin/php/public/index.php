@@ -14,6 +14,7 @@ $router->get('/users', function () {
     echo AJAX::call('/users/table', 'page-content');
 }, true);
 $router->get('/users/table', '/var/www/sites/admin/private/pages/users/user_table.php', false);
+$router->get('/user/edit', '/var/www/sites/admin/private/modals/users/edit_user.php', false);
 
 $router->get('/authors', function () {
     echo AJAX::call('/authors/table', 'page-content');
@@ -70,6 +71,7 @@ $router->post('/genre/new', '/var/www/sites/admin/private/scripts/insert_genre.p
         <script defer src="/js/edit_author_modal.js"></script>
         <script defer src="/js/edit_book_modal.js"></script>
         <script defer src="/js/edit_genre_modal.js"></script>
+        <script defer src="/js/edit_user_modal.js"></script>
     </head>
 
     <body>

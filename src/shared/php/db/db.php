@@ -552,10 +552,19 @@ class QueryBuilder
         $values = array_values($values);
 
         for ($i = 0; $i < $count; $i++) {
-            $this->inserts[] = [
-                'key' => $keys[$i],
-                'value' => $values[$i]
-            ];
+
+            //this allows us to still provide boolean values to the API without worrying about the internal implementation
+            if (is_bool($values[$i])) {
+                $this->inserts[] = [
+                    'key' => $keys[$i],
+                    'value' => $values[$i] ? 1 : 0
+                ];
+            } else {
+                $this->inserts[] = [
+                    'key' => $keys[$i],
+                    'value' => $values[$i]
+                ];
+            }
         }
 
         return $this;

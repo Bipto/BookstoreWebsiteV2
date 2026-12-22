@@ -110,6 +110,11 @@ try {
         [$userController, 'getUsers'],
         false
     );
+    $router->get(
+        '/user/{id}',
+        fn($id) => $userController->getUserById((int)$id),
+        false
+    );
     $router->post(
         '/users',
         [$userController, 'addUser'],

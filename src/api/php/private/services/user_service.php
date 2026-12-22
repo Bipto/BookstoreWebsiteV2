@@ -15,7 +15,7 @@ class UserService
                     'first_name' => $firstName,
                     'last_name' => $lastName,
                     'password' => $password,
-                    'admin' => $admin ? 1 : 0
+                    'admin' => $admin
                 ]
             );
 
@@ -32,7 +32,8 @@ class UserService
                 new ColumnName("u.user_id"),
                 new ColumnName("u.email"),
                 new ColumnName("u.first_name"),
-                new ColumnName("u.last_name")
+                new ColumnName("u.last_name"),
+                new ColumnName("u.admin")
             );
         return $db->executeAndReturnAll(
             new PostgresCompiler(),
@@ -52,5 +53,22 @@ class UserService
         );
 
         return $data['user_id'] ?? null;
+    }
+
+    public static function getById(RelationalDatabase $db, int $id): array
+    {
+        $query = QueryBuilder::table('bookstore.users', 'u')
+            ->select(
+                new ColumnName("u.user_id"),
+                new ColumnName("u.email"),
+                new ColumnName("u.first_name"),
+                new ColumnName("u.last_name"),
+                new ColumnName("u.admin")
+            )
+            ->where(new WhereGroup(new WhereEqual('user_id', new Constant($id))));
+        return $db->executeAndReturnOne(
+            new PostgresCompiler(),
+            $query
+        );
     }
 }

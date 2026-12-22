@@ -23,7 +23,7 @@ class AuthorService
 
     public static function getAll(RelationalDatabase $db, ?int $limit, ?int $offset): array
     {
-        $query = AuthorService::queryAuthors($db, $limit, $offset, null);
+        $query = AuthorService::queryAuthors($limit, $offset, null);
         return $db->executeAndReturnAll(
             new PostgresCompiler(),
             $query
@@ -32,7 +32,7 @@ class AuthorService
 
     public static function getById(RelationalDatabase $db, int $authorId): array
     {
-        $query = AuthorService::queryAuthors($db, null, null, $authorId);
+        $query = AuthorService::queryAuthors(null, null, $authorId);
         return $db->executeAndReturnOne(
             new PostgresCompiler(),
             $query
@@ -64,7 +64,7 @@ class AuthorService
         }
     }
 
-    private static function queryAuthors(RelationalDatabase $db, ?int $limit, ?int $offset, ?int $id): QueryBuilder
+    private static function queryAuthors(?int $limit, ?int $offset, ?int $id): QueryBuilder
     {
         $query = QueryBuilder::table('bookstore.authors', 'a')
             ->select(
