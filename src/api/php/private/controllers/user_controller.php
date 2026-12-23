@@ -13,10 +13,16 @@ class UserController
     public function addUser(): void
     {
         $data = json_decode(file_get_contents('php://input'), true);
-        $password = password_hash($data['password'], PASSWORD_DEFAULT);
+        $password = password_hash($data['password'] ?? '', PASSWORD_DEFAULT);
 
         try {
-            UserService::insert($this->db, $data['email'], $data['firstName'], $data['lastName'], $password);
+            UserService::insert(
+                $this->db,
+                $data['email'] ?? '',
+                $data['firstName'] ?? '',
+                $data['lastName'] ?? '',
+                $password
+            );
             REST::response(201, []);
         } catch (Exception $e) {
             REST::response(500, ['error' => $e->getMessage()]);

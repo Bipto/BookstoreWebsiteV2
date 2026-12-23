@@ -23,7 +23,7 @@ class BookstoreSidebar
                 "icon" => "fa-solid fa-users",
                 "children" => [
                     ["title" => "All Users", "link" => "/users"],
-                    ["title" => "Add User", "link" => "/add-user"],
+                    ["title" => "Add User", "link" => "/user/new"],
                     ["title" => "Customers", "link" => "/customers"],
                     ["title" => "Staff", "link" => "/staff"]
                 ]

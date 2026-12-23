@@ -16,6 +16,9 @@ $router->get('/users', function () {
 $router->get('/users/table', '/var/www/sites/admin/private/pages/users/user_table.php', false);
 $router->get('/user/edit', '/var/www/sites/admin/private/modals/users/edit_user.php', false);
 $router->post('/user/update', '/var/www/sites/admin/private/scripts/update_user.php', false);
+$router->get('/user/new', '/var/www/sites/admin/private/pages/users/new_user.php', true);
+$router->post('/user/new', '/var/www/sites/admin/private/scripts/insert_user.php', false);
+
 
 $router->get('/authors', function () {
     echo AJAX::call('/authors/table', 'page-content');
