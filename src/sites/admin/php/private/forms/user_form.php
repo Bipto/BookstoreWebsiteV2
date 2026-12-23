@@ -17,7 +17,7 @@ class UserForm
 ?>
 
         <form
-            id="edit-author-form"
+            id="edit-user-form"
             method="POST"
             enctype="multipart/form-data">
 
@@ -27,7 +27,7 @@ class UserForm
                     <h3><?= $formTitle ?></h3>
                 <?php endif ?>
 
-                <input type="hidden" name="author_id" value="<?= $id ?>">
+                <input type="hidden" name="user_id" value="<?= $id ?>">
 
                 <label for="name">Email:</label>
                 <input

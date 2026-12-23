@@ -71,4 +71,42 @@ class UserService
             $query
         );
     }
+
+    public static function update(
+        RelationalDatabase $db,
+        int $userId,
+        ?string $email,
+        ?string $first_name,
+        ?string $last_name,
+        ?string $password,
+        ?bool $admin
+    ): void {
+        $updates = [];
+
+        if ($email)
+            $updates['email'] = $email;
+
+        if ($first_name)
+            $updates['first_name'] = $first_name;
+
+        if ($last_name)
+            $updates['last_name'] = $last_name;
+
+        if ($password)
+            $updates['password'] = $password;
+
+        if ($admin)
+            $updates['admin'] = $admin;
+
+        if (count($updates) > 0) {
+            $query = QueryBuilder::table('bookstore.users')
+                ->update($updates)
+                ->where(new WhereGroup(new WhereEqual('user_id', new Constant($userId))));
+
+            $db->execute(
+                new PostgresCompiler(),
+                $query
+            );
+        }
+    }
 }

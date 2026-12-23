@@ -42,4 +42,24 @@ class UserController
             REST::response(500, ['error' => $e->getMessage()]);
         }
     }
+
+    public function updateUser(): void
+    {
+        $data = json_decode(file_get_contents('php://input'), true);
+
+        try {
+            UserService::update(
+                $this->db,
+                $data['user_id'] ?? -1,
+                $data['email'] ?? null,
+                $data['first_name'] ?? null,
+                $data['last_name'] ?? null,
+                $data['password'] ?? null,
+                $data['admin'] ?? null,
+            );
+            REST::response(200, []);
+        } catch (Exception $e) {
+            REST::response(500, ['error' => $e->getMessage()]);
+        }
+    }
 }

@@ -110,6 +110,11 @@ try {
         [$userController, 'getUsers'],
         false
     );
+    $router->put(
+        '/users',
+        [$userController, 'updateUser'],
+        false
+    );
     $router->get(
         '/user/{id}',
         fn($id) => $userController->getUserById((int)$id),
